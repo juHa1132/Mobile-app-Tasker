@@ -16,7 +16,6 @@ class Task {
   final CustomRecurrence? recurrenceCustomType;
   final List<RemainderSettings> remainderSettings;
 
-
   Task({
     required this.id,
     required this.title,
@@ -30,36 +29,55 @@ class Task {
     required this.dateEnd,
     required this.recurrenceType,
     required this.recurrenceCustomType,
-    required this.remainderSettings
+    required this.remainderSettings,
   });
 
   // Conversion from/to JSON
-factory Task.fromJson(Map<String, dynamic> json) {
-  return Task(id: json['id'], title: json['title'], isCompleted: json['isCompleted'], category: json['category'], positionInCategory: json['positionInCategory'], priority: json['priority'], tag: json['tag'], dateStart: json['dateStart'], dateEnd: json['dateEnd'], recurrenceType: json['recurrenceType'], recurrenceCustomType: json['recurrenceCustomType'], remainderSettings: json['remainderSettings']);
+  factory Task.fromJson(Map<String, dynamic> json) {
+    return Task(
+      id: json['id'],
+      title: json['title'],
+      description: json['description'],
+      isCompleted: json['isCompleted'] ?? false,
+      category: List<String>.from(json['category'] ?? []),
+      positionInCategory: json['positionInCategory'] ?? 0,
+      priority: TaskPriority.values.firstWhere(
+            (e) => e.toString() == 'TaskPriority.${json['priority']}',
+        orElse: () => TaskPriority.medium,
+      ),
+      tag: List<String>.from(json['tag'] ?? []),
+      dateStart: DateTime.parse(json['dateStart']),
+      dateEnd: DateTime.parse(json['dateEnd']),
+      recurrenceType: RecurrenceType.values.firstWhere(
+            (e) => e.toString() == 'RecurrenceType.${json['recurrenceType']}',
+        orElse: () => RecurrenceType.noRecurrence,
+      ),
+      recurrenceCustomType: json['recurrenceCustomType'] != null
+          ? CustomRecurrence.fromJson(json['recurrenceCustomType'])
+          : null,
+      remainderSettings: (json['remainderSettings'] as List?)
+          ?.map((settings) => RemainderSettings.fromJson(settings))
+          .toList() ?? [],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'title': title,
+      'description': description,
+      'isCompleted': isCompleted,
+      'category': category,
+      'positionInCategory': positionInCategory,
+      'priority': priority,
+      'tag': tag,
+      'dateStart': dateStart,
+      'dateEnd': dateEnd,
+      'recurrenceType': recurrenceType,
+      'recurrenceCustomType': recurrenceCustomType,
+      'remainderSettings': remainderSettings,
+    };
+  }
 }
 
-Map<String, dynamic> toJson() {
-  return {
-    'id': id,
-    'title': title,
-    'description': description,
-    'isCompleted': isCompleted,
-    'category': category,
-    'positionInCategory': positionInCategory,
-    'priority': priority,
-    'tag':tag,
-    'dateStart': dateStart,
-    'dateEnd': dateEnd,
-    'recurrenceType': recurrenceType,
-    'recurrenceCustomType': recurrenceCustomType,
-    'remainderSettings': remainderSettings,
-  };
-}
-
-}
-
-enum TaskPriority {
-  low,
-  medium,
-  high,
-}
+enum TaskPriority { low, medium, high }

@@ -1,4 +1,4 @@
-class User{
+class User {
   final String id;
   final String email;
   final String name;
@@ -11,7 +11,27 @@ class User{
     required this.name,
     this.profileImageUrl,
     required this.connectedCalendarsIds,
-});
+  });
 
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'],
+      email: json['email'],
+      name: json['name'],
+      profileImageUrl: json['profileImageUrl'],
+      connectedCalendarsIds: List<String>.from(
+        json['connectedCalendarsIds'] ?? [],
+      ),
+    );
+  }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'email': email,
+      'name': name,
+      'profileImageUrl': profileImageUrl,
+      'connectedCalendarsIds': connectedCalendarsIds,
+    };
+  }
 }
