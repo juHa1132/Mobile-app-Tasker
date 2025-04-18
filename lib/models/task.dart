@@ -78,6 +78,38 @@ class Task {
       'remainderSettings': remainderSettings,
     };
   }
+
+  Task copyWith({
+    String? id,
+    String? title,
+    String? description,
+    bool? isCompleted,
+    List<String>? category,
+    int? positionInCategory,
+    TaskPriority? priority,
+    List<String>? tag,
+    DateTime? dateStart,
+    DateTime? dateEnd,
+    RecurrenceType? recurrenceType,
+    CustomRecurrence? recurrenceCustomType,
+    List<RemainderSettings>? remainderSettings,
+  }) {
+    return Task(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      isCompleted: isCompleted ?? this.isCompleted,
+      category: category ?? this.category,
+      positionInCategory: positionInCategory ?? this.positionInCategory,
+      priority: priority ?? this.priority,
+      tag: tag ?? this.tag,
+      dateStart: dateStart ?? this.dateStart,
+      dateEnd: dateEnd ?? this.dateEnd,
+      recurrenceType: recurrenceType ?? this.recurrenceType,
+      recurrenceCustomType: recurrenceCustomType ?? this.recurrenceCustomType,
+      remainderSettings: remainderSettings ?? this.remainderSettings,
+    );
+  }
 }
 
 enum TaskPriority { low, medium, high }

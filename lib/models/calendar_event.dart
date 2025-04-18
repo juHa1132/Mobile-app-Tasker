@@ -84,4 +84,39 @@ class CalendarEvent{
     };
   }
 
+  CalendarEvent copyWith({
+    String? id,
+    String? taskCreatorId,
+    List<String>? invitedUsersId,
+    List<String>? acceptedInvitationUsersId,
+    String? title,
+    String? description,
+    String? location,
+    DateTime? startDateTime,
+    DateTime? endDateTime,
+    bool? allDayEvent,
+    RecurrenceType? recurrenceType,
+    List<CustomRecurrence>? customRecurrence,
+    List<RemainderSettings>? remainderSettings,
+    bool? isTemplate,
+    List<String>? linkedTaskIds,
+  }) {
+    return CalendarEvent(
+      id: id ?? this.id,
+      taskCreatorId: taskCreatorId ?? this.taskCreatorId,
+      invitedUsersId: invitedUsersId ?? this.invitedUsersId,
+      acceptedInvitationUsersId: acceptedInvitationUsersId ?? this.acceptedInvitationUsersId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      location: location ?? this.location,
+      startDateTime: startDateTime ?? this.startDateTime,
+      endDateTime: endDateTime ?? this.endDateTime,
+      allDayEvent: allDayEvent ?? this.allDayEvent,
+      recurrenceType: recurrenceType ?? this.recurrenceType,
+      customRecurrence: customRecurrence ?? this.customRecurrence,
+      remainderSettings: remainderSettings ?? this.remainderSettings,
+      isTemplate: isTemplate ?? this.isTemplate,
+      linkedTaskIds: linkedTaskIds ?? this.linkedTaskIds,
+    );
+  }
 }

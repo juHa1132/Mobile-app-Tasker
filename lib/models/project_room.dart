@@ -51,4 +51,26 @@ class ProjectRoom {
     };
   }
 
+  ProjectRoom copyWith({
+    String? id,
+    String? title,
+    String? description,
+    List<Task>? tasks,
+    String? adminId,
+    List<String>? invitedUsersId,
+    List<String>? acceptedInvitationUsersId,
+    bool? isTemplate,
+  }) {
+    return ProjectRoom(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      tasks: tasks ?? this.tasks,
+      adminId: adminId ?? this.adminId,
+      invitedUsersId: invitedUsersId ?? this.invitedUsersId,
+      acceptedInvitationUsersId: acceptedInvitationUsersId ?? this.acceptedInvitationUsersId,
+      isTemplate: isTemplate ?? this.isTemplate,
+    );
+  }
+
 }

@@ -34,4 +34,20 @@ class User {
       'connectedCalendarsIds': connectedCalendarsIds,
     };
   }
+
+  User copyWith({
+    String? id,
+    String? email,
+    String? name,
+    String? profileImageUrl,
+    List<String>? connectedCalendarsIds,
+  }) {
+    return User(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      name: name ?? this.name,
+      profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      connectedCalendarsIds: connectedCalendarsIds ?? this.connectedCalendarsIds,
+    );
+  }
 }

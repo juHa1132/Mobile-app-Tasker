@@ -49,4 +49,26 @@ class Calendar {
       'usersIdAllowedToWrite': usersIdAllowedToWrite,
     };
   }
+
+  Calendar copyWith({
+    String? id,
+    String? ownerId,
+    String? timeZone,
+    String? selectedYear,
+    String? selectedMonth,
+    List<CalendarEvent>? calendarEvents,
+    List<String>? usersIdAllowedToRead,
+    List<String>? usersIdAllowedToWrite,
+  }) {
+    return Calendar(
+      id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
+      timeZone: timeZone ?? this.timeZone,
+      selectedYear: selectedYear ?? this.selectedYear,
+      selectedMonth: selectedMonth ?? this.selectedMonth,
+      calendarEvents: calendarEvents ?? this.calendarEvents,
+      usersIdAllowedToRead: usersIdAllowedToRead ?? this.usersIdAllowedToRead,
+      usersIdAllowedToWrite: usersIdAllowedToWrite ?? this.usersIdAllowedToWrite,
+    );
+  }
 }
