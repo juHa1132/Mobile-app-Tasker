@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:tasker_ai/models/recurrence.dart';
 import 'package:tasker_ai/models/remainder_settings.dart';
 
@@ -34,6 +36,32 @@ class Task {
 
   // Conversion from/to JSON
   factory Task.fromJson(Map<String, dynamic> json) {
+    // Deserializacja recurrenceCustomType
+    CustomRecurrence? customRecurrence;
+    if (json['recurrenceSettingsJson'] != null && json['recurrenceSettingsJson'].isNotEmpty) {
+      try {
+        final Map<String, dynamic> recurrenceData = jsonDecode(json['recurrenceSettingsJson']);
+        customRecurrence = CustomRecurrence.fromJson(recurrenceData);
+      } catch (e) {
+        print('Error deserializing recurrenceSettingsJson: $e');
+        customRecurrence = null;
+      }
+    }
+
+    // Deserializacja remainderSettings
+    List<RemainderSettings> reminders = [];
+    if (json['remindersJson'] != null && json['remindersJson'].isNotEmpty) {
+      try {
+        final List<dynamic> remindersData = jsonDecode(json['remindersJson']);
+        reminders = remindersData
+            .map((item) => RemainderSettings.fromJson(item))
+            .toList();
+      } catch (e) {
+        print('Error deserializing remindersJson: $e');
+        reminders = [];
+      }
+    }
+
     return Task(
       id: json['id'],
       title: json['title'],
@@ -52,16 +80,36 @@ class Task {
             (e) => e.toString() == 'RecurrenceType.${json['recurrenceType']}',
         orElse: () => RecurrenceType.noRecurrence,
       ),
-      recurrenceCustomType: json['recurrenceCustomType'] != null
-          ? CustomRecurrence.fromJson(json['recurrenceCustomType'])
-          : null,
-      remainderSettings: (json['remainderSettings'] as List?)
-          ?.map((settings) => RemainderSettings.fromJson(settings))
-          .toList() ?? [],
+      recurrenceCustomType: customRecurrence,
+      remainderSettings: reminders,
     );
   }
 
   Map<String, dynamic> toJson() {
+    // Serializacja recurrenceCustomType do JSON
+    String? recurrenceSettingsJson;
+    if (recurrenceCustomType != null) {
+      try {
+        recurrenceSettingsJson = jsonEncode(recurrenceCustomType!.toJson());
+      } catch (e) {
+        print('Error serializing recurrenceCustomType: $e');
+        recurrenceSettingsJson = null;
+      }
+    }
+
+    // Serializacja remainderSettings do JSON
+    String? remindersJson;
+    if (remainderSettings.isNotEmpty) {
+      try {
+        remindersJson = jsonEncode(
+            remainderSettings.map((settings) => settings.toJson()).toList()
+        );
+      } catch (e) {
+        print('Error serializing remainderSettings: $e');
+        remindersJson = null;
+      }
+    }
+
     return {
       'id': id,
       'title': title,
@@ -69,13 +117,13 @@ class Task {
       'isCompleted': isCompleted,
       'category': category,
       'positionInCategory': positionInCategory,
-      'priority': priority,
+      'priority': priority.toString().split('.').last,
       'tag': tag,
-      'dateStart': dateStart,
-      'dateEnd': dateEnd,
-      'recurrenceType': recurrenceType,
-      'recurrenceCustomType': recurrenceCustomType,
-      'remainderSettings': remainderSettings,
+      'dateStart': dateStart.toIso8601String(),
+      'dateEnd': dateEnd.toIso8601String(),
+      'recurrenceType': recurrenceType.toString().split('.').last,
+      'recurrenceSettingsJson': recurrenceSettingsJson,
+      'remindersJson': remindersJson,
     };
   }
 
