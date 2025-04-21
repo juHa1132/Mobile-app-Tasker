@@ -162,7 +162,7 @@ class CalendarEvent{
       endDateTime: endDateTime ?? this.endDateTime,
       allDayEvent: allDayEvent ?? this.allDayEvent,
       recurrenceType: recurrenceType ?? this.recurrenceType,
-      recurrenceCustomType: recurrenceCustomType ?? this.recurrenceCustomType,
+      recurrenceCustomType: recurrenceCustomType ?? recurrenceCustomType,
       remainderSettings: remainderSettings ?? this.remainderSettings,
       isTemplate: isTemplate ?? this.isTemplate,
       linkedTaskIds: linkedTaskIds ?? this.linkedTaskIds,

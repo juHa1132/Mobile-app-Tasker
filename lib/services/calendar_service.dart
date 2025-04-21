@@ -158,3 +158,19 @@ class CalendarService {
   }
 
 }
+
+extension CalendarServiceExtension on CalendarService {
+  // Delete an event
+  Future<void> deleteEvent(String eventId) async {
+    try {
+      await _databases.deleteDocument(
+        databaseId: _databaseId,
+        collectionId: _eventCollectionId,
+        documentId: eventId,
+      );
+    } catch (e) {
+      print('Error deleting event: $e');
+      rethrow;
+    }
+  }
+}
