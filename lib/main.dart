@@ -1,112 +1,81 @@
 import 'package:flutter/material.dart';
 import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as models;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tasker_ai/services/auth_service.dart';
+import 'package:tasker_ai/views/home/main_navigation_screen.dart';
+import 'package:tasker_ai/views/loginView/login_screen.dart';
+import 'package:tasker_ai/views/loginView/register_screen.dart';
+import 'package:tasker_ai/views/splash_screen.dart';
 
 void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  Client client = Client()
-      .setEndpoint("https://fra.cloud.appwrite.io/v1")
-      .setProject("6802401f002ae3122ae0");
-  Account account = Account(client);
-
-  runApp(MaterialApp(
-    home: MyApp(account: account),
-  ));
-}
-class MyApp extends StatefulWidget {
-  final Account account;
-
-  MyApp({required this.account});
-
-  @override
-  MyAppState createState() {
-    return MyAppState();
-  }
+  runApp(
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
 }
 
-class MyAppState extends State<MyApp> {
-  models.User? loggedInUser;
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final TextEditingController nameController = TextEditingController();
+// Router to handle authentication
+final routerProvider = Provider<GoRouter>((ref) {
+  final asyncUser = ref.watch(currentUserProvider);
 
-  Future<void> login(String email, String password) async {
-    await widget.account.createEmailPasswordSession(email: email, password: password);
-    final user = await widget.account.get();
-    setState(() {
-      loggedInUser = user;
-    });
-  }
+  return GoRouter(
+    initialLocation: '/',
+    redirect: (context, state) {
+      if (asyncUser.isLoading) return null;
 
-  Future<void> register(String email, String password, String name) async {
-    await widget.account.create(
-        userId: ID.unique(), email: email, password: password, name: name);
-    await login(email, password);
-  }
+      final isLoggedIn = asyncUser.valueOrNull != null;
+      final isLoggingIn = state.path == '/login' || state.path == '/register';
 
-  Future<void> logout() async {
-    await widget.account.deleteSession(sessionId: 'current');
-    setState(() {
-      loggedInUser = null;
-    });
-  }
+      // if is not logged and not on login or register page, redirect to login
+      if (!isLoggedIn && !isLoggingIn) {
+        return '/login';
+      }
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(loggedInUser != null
-                ? 'Logged in as ${loggedInUser!.name}'
-                : 'Not logged in'),
-            SizedBox(height: 16.0),
-            TextField(
-              controller: emailController,
-              decoration: InputDecoration(labelText: 'Email'),
-            ),
-            SizedBox(height: 16.0),
-            TextField(
-              controller: passwordController,
-              decoration: InputDecoration(labelText: 'Password'),
-              obscureText: true,
-            ),
-            SizedBox(height: 16.0),
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(labelText: 'Name'),
-            ),
-            SizedBox(height: 16.0),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: <Widget>[
-                ElevatedButton(
-                  onPressed: () {
-                    login(emailController.text, passwordController.text);
-                  },
-                  child: Text('Login'),
-                ),
-                SizedBox(width: 16.0),
-                ElevatedButton(
-                  onPressed: () {
-                    register(emailController.text, passwordController.text,
-                        nameController.text);
-                  },
-                  child: Text('Register'),
-                ),
-                SizedBox(width: 16.0),
-                ElevatedButton(
-                  onPressed: () {
-                    logout();
-                  },
-                  child: Text('Logout'),
-                ),
-              ],
-            ),
-          ],
-        ),
+      // if is logged and on login or register page, redirect to home
+      if (isLoggedIn && isLoggingIn) {
+        return '/home';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const SplashScreen(),
       ),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => const MainNavigationScreen(),
+      ),
+    ]
+  );
+});
+
+class MyApp extends ConsumerWidget {
+  const MyApp({Key? key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+
+    return MaterialApp.router(
+      title: 'Tasker AI',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.white70),
+        useMaterial3: true,
+      ),
+      routerConfig: router,
     );
   }
 }
