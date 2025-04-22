@@ -45,6 +45,20 @@ class CustomRecurrence{
       endRecurrenceAfterDate?.toIso8601String(),
     };
   }
+
+  CustomRecurrence copyWith({
+    EveryType? addEveryType,
+    int? every,
+    int? endRecurrenceAfterTime,
+    DateTime? endRecurrenceAfterDate,
+  }) {
+    return CustomRecurrence(
+      addEveryType: addEveryType ?? this.addEveryType,
+      every: every ?? this.every,
+      endRecurrenceAfterTime: endRecurrenceAfterTime ?? this.endRecurrenceAfterTime,
+      endRecurrenceAfterDate: endRecurrenceAfterDate ?? this.endRecurrenceAfterDate,
+    );
+  }
 }
 
 enum EveryType{

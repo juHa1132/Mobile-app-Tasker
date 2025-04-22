@@ -18,4 +18,12 @@ class RemainderSettings {
       'timeBeforeInMinutes': timeBeforeInMinutes,
     };
   }
+
+  RemainderSettings copyWith({
+    int? timeBeforeInMinutes,
+  }) {
+    return RemainderSettings(
+      timeBeforeInMinutes: timeBeforeInMinutes ?? this.timeBeforeInMinutes,
+    );
+  }
 }
