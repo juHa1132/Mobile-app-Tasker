@@ -1,6 +1,4 @@
-# Untitled
-
-# Dokumentacja projektu Tasker AI
+# Dokumentacja klas i metod projektu Tasker AI
 
 ## README.md
 
