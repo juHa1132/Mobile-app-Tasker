@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokumentacja projektu Tasker AI</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9f9f9; color: #333; margin: 2em; }
+    h1 { text-align: center; margin-bottom: 1em; }
+    details > summary { cursor: pointer; font-size: 1.1em; margin: 0.5em 0; }
+    details > summary::marker { font-size: 1.2em; }
+    details[open] > summary { font-weight: bold; }
+    ul { list-style-type: none; padding-left: 1.2em; }
+    li { margin: 0.3em 0; }
+    .folder { font-weight: bold; font-size: 1.1em; margin-top: 0.5em; }
+    .class-name { font-weight: bold; }
+    .file-path { color: #555; }
+    .description { color: #333; }
+    /* Indentation for nested lists (methods under class) */
+    ul ul li { padding-left: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Dokumentacja projektu Tasker AI</h1>
+  
+  <details>
+    <summary class="folder">models/ (Modele)</summary>
+    <ul>
+      <li>
+        <span class="class-name">Calendar</span> <span class="file-path">(lib/models/calendar.dart)</span> – <span class="description">Reprezentuje kalendarz użytkownika z przypisanymi wydarzeniami. Przechowuje m.in. identyfikator, ID właściciela, strefę czasową, aktualnie wybrany rok i miesiąc, listę wydarzeń (obiekty CalendarEvent) oraz listy ID użytkowników z uprawnieniami odczytu i zapisu.</span>
+        <ul>
+          <li><span class="class-name">Calendar.fromJson</span> <span class="file-path">(lib/models/calendar.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu Calendar z podanej mapy danych (JSON).</span></li>
+          <li><span class="class-name">Calendar.toJson</span> <span class="file-path">(lib/models/calendar.dart)</span> – <span class="description">Konwertuje obiekt Calendar na mapę danych (JSON).</span></li>
+          <li><span class="class-name">Calendar.copyWith</span> <span class="file-path">(lib/models/calendar.dart)</span> – <span class="description">Tworzy kopię obiektu Calendar, pozwalając zmienić wybrane pola (pozostałe wartości są skopiowane z oryginału).</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">CalendarEvent</span> <span class="file-path">(lib/models/calendar_event.dart)</span> – <span class="description">Reprezentuje wydarzenie kalendarza (np. spotkanie) z określonym tytułem, opisem, lokalizacją, czasem rozpoczęcia i zakończenia oraz atrybutami takimi jak całodniowość, powtarzalność i przypomnienia. Zawiera także listy ID zaproszonych i uczestniczących użytkowników oraz listę powiązanych identyfikatorów zadań.</span>
+        <ul>
+          <li><span class="class-name">CalendarEvent.fromJson</span> <span class="file-path">(lib/models/calendar_event.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu CalendarEvent z mapy (JSON).</span></li>
+          <li><span class="class-name">CalendarEvent.toJson</span> <span class="file-path">(lib/models/calendar_event.dart)</span> – <span class="description">Konwertuje obiekt CalendarEvent na format mapy (JSON).</span></li>
+          <li><span class="class-name">CalendarEvent.copyWith</span> <span class="file-path">(lib/models/calendar_event.dart)</span> – <span class="description">Tworzy kopię obiektu CalendarEvent z opcjonalnie zmienionymi wybranymi wartościami pól.</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">ProjectRoom</span> <span class="file-path">(lib/models/project_room.dart)</span> – <span class="description">Reprezentuje pokój projektu z przypisanymi użytkownikami. Przechowuje m.in. tytuł, opis, listę zadań, ID administratora, listy zaproszonych i dołączonych użytkowników oraz flagę oznaczającą, czy projekt jest szablonem.</span>
+        <ul>
+          <li><span class="class-name">ProjectRoom.fromJson</span> <span class="file-path">(lib/models/project_room.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu ProjectRoom z mapy (JSON).</span></li>
+          <li><span class="class-name">ProjectRoom.toJson</span> <span class="file-path">(lib/models/project_room.dart)</span> – <span class="description">Konwertuje obiekt ProjectRoom na format JSON (mapę danych).</span></li>
+          <li><span class="class-name">ProjectRoom.copyWith</span> <span class="file-path">(lib/models/project_room.dart)</span> – <span class="description">Tworzy kopię obiektu ProjectRoom, umożliwiając nadpisanie wybranych pól.</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">CustomRecurrence</span> <span class="file-path">(lib/models/recurrence.dart)</span> – <span class="description">Klasa określająca niestandardowe ustawienia powtarzalności wydarzenia lub zadania (gdy wybrano tryb custom). Pozwala zdefiniować co ile jednostek czasu (np. co X dni lub tygodni) zdarzenie ma się powtarzać oraz warunek zakończenia powtarzalności (po określonej liczbie powtórzeń lub do wskazanej daty).</span>
+        <ul>
+          <li><span class="class-name">CustomRecurrence.fromJson</span> <span class="file-path">(lib/models/recurrence.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu CustomRecurrence z mapy (JSON).</span></li>
+          <li><span class="class-name">CustomRecurrence.toJson</span> <span class="file-path">(lib/models/recurrence.dart)</span> – <span class="description">Konwertuje obiekt CustomRecurrence na reprezentację JSON (mapę danych).</span></li>
+          <li><span class="class-name">CustomRecurrence.copyWith</span> <span class="file-path">(lib/models/recurrence.dart)</span> – <span class="description">Tworzy kopię obiektu CustomRecurrence ze zmodyfikowanymi wybranymi wartościami pól.</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">RemainderSettings</span> <span class="file-path">(lib/models/remainder_settings.dart)</span> – <span class="description">Reprezentuje konfigurację przypomnienia (notyfikacji) przed wydarzeniem lub zadaniem. Zawiera jedynie wartość określającą, ile minut przed czasem wydarzenia powinno pojawić się przypomnienie.</span>
+        <ul>
+          <li><span class="class-name">RemainderSettings.fromJson</span> <span class="file-path">(lib/models/remainder_settings.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu RemainderSettings z mapy (JSON).</span></li>
+          <li><span class="class-name">RemainderSettings.toJson</span> <span class="file-path">(lib/models/remainder_settings.dart)</span> – <span class="description">Konwertuje obiekt RemainderSettings na format JSON.</span></li>
+          <li><span class="class-name">RemainderSettings.copyWith</span> <span class="file-path">(lib/models/remainder_settings.dart)</span> – <span class="description">Tworzy kopię obiektu RemainderSettings z opcjonalnie zmienionym czasem przypomnienia (minuty przed wydarzeniem).</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">Task</span> <span class="file-path">(lib/models/task.dart)</span> – <span class="description">Reprezentuje pojedyncze zadanie do wykonania wraz z jego szczegółami. Przechowuje m.in. tytuł, opis, status ukończenia, przypisane kategorie (lista), pozycję w kategorii, priorytet, tagi, datę rozpoczęcia i zakończenia, a także ustawienia powtarzania zadania (typ powtarzalności i ewentualne niestandardowe ustawienia) oraz listę przypomnień.</span>
+        <ul>
+          <li><span class="class-name">Task.fromJson</span> <span class="file-path">(lib/models/task.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu Task z mapy (JSON).</span></li>
+          <li><span class="class-name">Task.toJson</span> <span class="file-path">(lib/models/task.dart)</span> – <span class="description">Konwertuje obiekt Task na format JSON.</span></li>
+          <li><span class="class-name">Task.copyWith</span> <span class="file-path">(lib/models/task.dart)</span> – <span class="description">Tworzy kopię obiektu Task z możliwością podmiany wybranych pól.</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">User</span> <span class="file-path">(lib/models/user.dart)</span> – <span class="description">Model użytkownika aplikacji. Przechowuje m.in. unikalne ID, adres email, nazwę, URL zdjęcia profilowego, listę ID powiązanych kalendarzy, datę utworzenia konta, czas ostatniej aktywności oraz flagę oznaczającą, czy użytkownik jest aktywny.</span>
+        <ul>
+          <li><span class="class-name">User.fromJson</span> <span class="file-path">(lib/models/user.dart)</span> – <span class="description">Konstruktor fabryczny do tworzenia obiektu User z mapy (JSON).</span></li>
+          <li><span class="class-name">User.toJson</span> <span class="file-path">(lib/models/user.dart)</span> – <span class="description">Konwertuje obiekt User na format JSON.</span></li>
+          <li><span class="class-name">User.copyWith</span> <span class="file-path">(lib/models/user.dart)</span> – <span class="description">Tworzy kopię obiektu User ze zmienionymi podanymi polami (pozostałe dane pozostają bez zmian).</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">AppDatabase</span> <span class="file-path">(lib/models/database.dart)</span> – <span class="description">Klasa lokalnej bazy danych (Drift) zawierająca definicje tabel (m.in. Users, Calendars, Tasks itp.) i konfigurację połączenia. Rozszerza wygenerowaną klasę _$AppDatabase i służy jako główny punkt dostępu do bazy danych aplikacji.</span>
+      </li>
+    </ul>
+  </details>
+
+  <details>
+    <summary class="folder">repositories/ (Repozytoria)</summary>
+    <ul>
+      <li>
+        <span class="folder">interfaces/ (Interfejsy)</span>
+        <ul>
+          <li><span class="class-name">CalendarRepository</span> <span class="file-path">(lib/repositories/interfaces/calendar_repository.dart)</span> – <span class="description">Interfejs repozytorium kalendarzy definiujący metody tworzenia, odczytu, aktualizacji i usuwania obiektów Calendar. Zawiera również operacje zarządzania uprawnieniami dostępu (dodawanie/usuwanie użytkowników z prawami odczytu lub zapisu oraz sprawdzanie tych uprawnień).</span></li>
+          <li><span class="class-name">CalendarEventRepository</span> <span class="file-path">(lib/repositories/interfaces/calendar_event_repository.dart)</span> – <span class="description">Interfejs repozytorium wydarzeń kalendarza. Umożliwia tworzenie, pobieranie (po ID, według kalendarza lub zakresu dat), aktualizację i usuwanie obiektów CalendarEvent, a także zarządzanie powiązaniami zadań z wydarzeniem oraz obsługę zaproszeń (zapraszanie użytkowników, akceptowanie/odrzucanie zaproszeń i pobieranie list zaproszonych oraz uczestników).</span></li>
+          <li><span class="class-name">ProjectRoomRepository</span> <span class="file-path">(lib/repositories/interfaces/project_room_repository.dart)</span> – <span class="description">Interfejs repozytorium pokojów projektowych. Definiuje metody tworzenia, pobierania (w tym listy projektów danego użytkownika), aktualizacji i usuwania obiektów ProjectRoom, zarządzania uczestnikami projektu (zapraszanie użytkowników, akceptowanie zaproszeń, zmiana ról, usuwanie z projektu, pobieranie list zaproszonych i dołączonych użytkowników) oraz powiązaniami zadań (dodawanie/usuwanie zadania z projektu i pobieranie listy ID zadań przypisanych do projektu).</span></li>
+          <li><span class="class-name">TaskRepository</span> <span class="file-path">(lib/repositories/interfaces/task_repository.dart)</span> – <span class="description">Interfejs repozytorium zadań. Oferuje metody tworzenia, pobierania (w tym filtrowania zadań po użytkowniku, projekcie, zakresie dat, kategorii, priorytecie), aktualizacji (m.in. oznaczanie ukończenia zadania, zmianę priorytetu, kategorii, pozycji) i usuwania obiektów Task. Dodatkowo zapewnia funkcje zarządzania tagami zadań (dodawanie, usuwanie tagu oraz pobieranie listy tagów powiązanych z zadaniem).</span></li>
+          <li><span class="class-name">UserRepository</span> <span class="file-path">(lib/repositories/interfaces/user_repository.dart)</span> – <span class="description">Interfejs repozytorium użytkowników. Zawiera metody tworzenia nowego obiektu User, pobierania użytkowników (po ID lub email), aktualizacji danych użytkownika i jego usunięcia. Ponadto definiuje funkcje do aktualizacji statusu aktywności (ustawianie daty ostatniej aktywności, oznaczanie jako aktywny) oraz zarządzania listą ID kalendarzy powiązanych z użytkownikiem (dodawanie/usuwanie powiązania kalendarza i pobieranie listy kalendarzy użytkownika).</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="folder">implementations/drift/ (Implementacje – Drift)</span>
+        <ul>
+          <li><span class="class-name">DriftCalendarRepository</span> <span class="file-path">(lib/repositories/implementations/drift/drift_calendar_repository.dart)</span> – <span class="description">Implementacja CalendarRepository wykorzystująca lokalną bazę danych Drift (AppDatabase). Umożliwia wykonywanie operacji na kalendarzach (CRUD oraz zarządzanie uprawnieniami dostępu) poprzez zapisywanie i odczyt danych z lokalnej bazy.</span></li>
+          <li><span class="class-name">DriftCalendarEventRepository</span> <span class="file-path">(lib/repositories/implementations/drift/drift_calendar_event_repository.dart)</span> – <span class="description">Implementacja CalendarEventRepository z użyciem bazy Drift. Realizuje operacje na obiektach CalendarEvent (dodawanie, pobieranie, modyfikację i usuwanie wydarzeń) oraz obsługę powiązanych zadań i zaproszeń, przechowując dane w lokalnej bazie.</span></li>
+          <li><span class="class-name">DriftProjectRoomRepository</span> <span class="file-path">(lib/repositories/implementations/drift/drift_project_room_repository.dart)</span> – <span class="description">Implementacja ProjectRoomRepository oparta na Drift. Zapewnia zarządzanie danymi pokojów projektowych (CRUD, obsługa uczestników, powiązane zadania) w lokalnej bazie danych aplikacji.</span></li>
+          <li><span class="class-name">DriftTaskRepository</span> <span class="file-path">(lib/repositories/implementations/drift/drift_task_repository.dart)</span> – <span class="description">Implementacja TaskRepository z użyciem Drift. Odpowiada za lokalne przechowywanie i obsługę zadań (wraz z ich atrybutami jak kategorie, priorytet, tagi) w bazie danych urządzenia.</span></li>
+          <li><span class="class-name">DriftUserRepository</span> <span class="file-path">(lib/repositories/implementations/drift/drift_user_repository.dart)</span> – <span class="description">Implementacja UserRepository wykorzystująca bazę Drift. Zapewnia lokalne przechowywanie i modyfikację danych użytkowników oraz ich powiązań z kalendarzami i statusami aktywności.</span></li>
+        </ul>
+      </li>
+    </ul>
+  </details>
+
+  <details>
+    <summary class="folder">services/ (Serwisy)</summary>
+    <ul>
+      <li>
+        <span class="class-name">AppwriteService</span> <span class="file-path">(lib/services/appwrite_service.dart)</span> – <span class="description">Serwis narzędziowy do konfiguracji i uzyskiwania instancji usług Appwrite. Udostępnia statyczne metody do pobierania skonfigurowanego klienta Appwrite (Client) oraz obiektów API: bazy danych (Databases), kont użytkowników (Account) i przechowywania plików (Storage).</span>
+        <ul>
+          <li><span class="class-name">AppwriteService.getClient</span> <span class="file-path">(lib/services/appwrite_service.dart)</span> – <span class="description">Zwraca skonfigurowany obiekt Client dla Appwrite (ustawia endpoint, ID projektu itp.).</span></li>
+          <li><span class="class-name">AppwriteService.getDatabases</span> <span class="file-path">(lib/services/appwrite_service.dart)</span> – <span class="description">Zwraca instancję Databases (dostęp do bazy danych Appwrite) korzystając z domyślnego klienta.</span></li>
+          <li><span class="class-name">AppwriteService.getAccount</span> <span class="file-path">(lib/services/appwrite_service.dart)</span> – <span class="description">Zwraca instancję Account (obsługa kont użytkowników w Appwrite) korzystając z domyślnego klienta.</span></li>
+          <li><span class="class-name">AppwriteService.getStorage</span> <span class="file-path">(lib/services/appwrite_service.dart)</span> – <span class="description">Zwraca instancję Storage, umożliwiającą zarządzanie plikami w Appwrite (również wykorzystuje domyślnego klienta).</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">AuthService</span> <span class="file-path">(lib/services/auth_service.dart)</span> – <span class="description">Serwis do obsługi uwierzytelniania użytkowników (integracja z Appwrite). Oferuje funkcje rejestracji nowych kont, logowania użytkownika, wylogowania oraz pobierania bieżącego zalogowanego użytkownika (również poprzez Riverpod).</span>
+        <ul>
+          <li><span class="class-name">AuthService.getCurrentUser</span> <span class="file-path">(lib/services/auth_service.dart)</span> – <span class="description">Pobiera aktualnie zalogowanego użytkownika z Appwrite (lub zwraca null, jeśli nikt nie jest zalogowany).</span></li>
+          <li><span class="class-name">AuthService.login</span> <span class="file-path">(lib/services/auth_service.dart)</span> – <span class="description">Loguje użytkownika przy użyciu adresu email i hasła, wykorzystując API Appwrite.</span></li>
+          <li><span class="class-name">AuthService.register</span> <span class="file-path">(lib/services/auth_service.dart)</span> – <span class="description">Rejestruje nowego użytkownika o podanej nazwie, adresie email i haśle w usłudze Appwrite.</span></li>
+          <li><span class="class-name">AuthService.logout</span> <span class="file-path">(lib/services/auth_service.dart)</span> – <span class="description">Wylogowuje bieżącego użytkownika (zamyka jego sesję w Appwrite).</span></li>
+          <li><span class="class-name">AuthService.currentUser</span> <span class="file-path">(lib/services/auth_service.dart)</span> – <span class="description">Zwraca aktualnego użytkownika z wykorzystaniem dostarczonego Ref (Riverpod) – do użycia np. w providerze stanu uwierzytelnienia.</span></li>
+        </ul>
+      </li>
+      <li>
+        <span class="class-name">CalendarService</span> <span class="file-path">(lib/services/calendar_service.dart)</span> – <span class="description">Serwis do zarządzania kalendarzami i wydarzeniami poprzez API Appwrite. Umożliwia m.in. pobranie listy kalendarzy danego użytkownika z bazy Appwrite, utworzenie nowego kalendarza oraz dodawanie, aktualizowanie i usuwanie wydarzeń w kalendarzu.</span>
+        <ul>
+          <li><span class="class-name">CalendarService.getUserCalendars</span> <span class="file-path">(lib/services/calendar_service.dart)</span> – <span class="description">Pobiera z bazy Appwrite wszystkie kalendarze, do których dany użytkownik ma dostęp (jako właściciel lub uczestnik).</span></li>
+          <li><span class="class-name">CalendarService.createCalendar</span> <span class="file-path">(lib/services/calendar_service.dart)</span> – <span class="description">Tworzy nowy dokument kalendarza w bazie danych Appwrite na podstawie obiektu Calendar.</span></li>
+          <li><span class="class-name">CalendarService.addEvent</span> <span class="file-path">(lib/services/calendar_service.dart)</span> – <span class="description">Dodaje nowe wydarzenie kalendarzowe do bazy danych Appwrite.</span></li>
+          <li><span class="class-name">CalendarService.updateEvent</span> <span class="file-path">(lib/services/calendar_service.dart)</span> – <span class="description">Zapisuje zmiany istniejącego wydarzenia w bazie Appwrite.</span></li>
+          <li><span class="class-name">CalendarService.deleteEvent</span> <span class="file-path">(lib/services/calendar_service.dart)</span> – <span class="description">Usuwa wskazane wydarzenie z bazy danych Appwrite.</span></li>
+        </ul>
+      </li>
+    </ul>
+  </details>
+
+</body>
+</html>
