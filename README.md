@@ -1,16 +1,10 @@
 # tasker_ai
 
-A new Flutter project.
+## Dokumentacja
 
-## Getting Started
+### Etap I
+- [Etap I] (Etap_I.md)
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Etap II
+- [Opis klas i metod] (README_CLASSES_METHODS.md)
+- [Link do Figma] (https://www.figma.com/design/ZgljUxy4sA7Nt2qqBsinc7/taskerAI?node-id=0-1&p=f&t=qSRsAuCjXUTWvJ7U-0)
