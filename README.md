@@ -3,7 +3,7 @@
 ## Dokumentacja
 
 ### Etap I
-- [Etap I] (Etap_I.md)
+- [Etap_I] (Etap_I.md)
 
 ### Etap II
 - [Opis klas i metod] (README_CLASSES_METHODS.md)
