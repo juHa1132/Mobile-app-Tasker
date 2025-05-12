@@ -19,6 +19,8 @@ class CalendarEvent{
   final bool isTemplate;
   final List<String> linkedTaskIds;
 
+  // Patrz kalendarzu to jest zadanie ktore ma byc w tobie
+
   CalendarEvent({
     required this.id,
     required this.taskCreatorId,
