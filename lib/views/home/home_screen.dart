@@ -77,18 +77,31 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
 
                     // Cytat motywacyjny
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.all(4.0),
-                              child: Column(
+                    Stack(
+                      alignment: AlignmentDirectional.center,
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          height: 120,
+                          decoration: BoxDecoration(
+                            color: Colors.yellowAccent,
+                            borderRadius: BorderRadius.circular(48),
+                          ),
+                        ),
+                        Container(
+                        padding: const EdgeInsets.all(16),
+                        height: 103,
+                        width: 380,
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey,
+                          borderRadius: BorderRadius.circular(44),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(4.0),
+                                child: Column(
                                 children: [
                                   Text(
                                     _boringQuote,
@@ -106,11 +119,12 @@ class HomeScreen extends ConsumerWidget {
                                     ),
                                   ),
                                 ],
+                                                                    ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ),]
                     ),
 
                     const SizedBox(height: 24),
@@ -136,7 +150,6 @@ class HomeScreen extends ConsumerWidget {
                     SizedBox(
                       height: 250, // Określenie stałej wysokości dla listy zadań
                       child: ListView.builder(
-                        // physics: const NeverScrollableScrollPhysics(), // Wyłączenie skrolowania dla samej listy
                         shrinkWrap: true, // Dopasowanie wysokości do zawartości
                         itemCount: 5, // Przykładowa liczba
                         itemBuilder: (context, index) {
