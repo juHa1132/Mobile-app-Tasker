@@ -12,7 +12,7 @@ class DriftTaskRepository implements TaskRepository {
   DriftTaskRepository(this._database);
 
   @override
-  Future<Task> createTask(Task task) async {
+  Future<Task> createTask(Task task, String userId) async {
     // Konwersja na JSON dla złożonych typów
     String? recurrenceSettingsJson;
     if (task.recurrenceCustomType != null) {
@@ -41,9 +41,8 @@ class DriftTaskRepository implements TaskRepository {
       recurrenceType: drift.Value(task.recurrenceType.toString().split('.').last),
       recurrenceSettingsJson: drift.Value(recurrenceSettingsJson),
       remindersJson: drift.Value(remindersJson),
-      // Zauważ, że musimy wiedzieć, czy task należy do projektu
-      projectId: drift.Value(null), // TODO: Dostosuj jeśli twój model zawiera projectId
-      creatorId: drift.Value(''), // TODO: Dostosuj do twojego modelu
+      projectId: drift.Value(null), // Can be null if task doesn't belong to a project
+      creatorId: drift.Value(userId), // Use the provided userId
     );
 
     // Zapisanie zadania

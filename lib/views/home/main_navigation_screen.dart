@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../add/add_screen.dart';
 import '../calendar/calendar_screen.dart';
 import '../task/tasks_screen.dart';
-
 import 'home_screen.dart';
 
 final selectedTabProvider = StateProvider<int>((ref) => 0);
@@ -17,29 +15,25 @@ class MainNavigationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(selectedTabProvider);
 
-    // Lista głównych ekranów
+    // List of main screens - AddScreen is handled separately as a modal
     final screens = [
       const HomeScreen(),
       const TasksScreen(),
       const CalendarScreen(),
-      const AddScreen(),
     ];
 
     return Scaffold(
-      // Usuwamy domyślny bottomNavigationBar
       body: Stack(
         children: [
-          // Główna zawartość ekranu
-          screens[selectedTab],
-
-          // Nakładamy na to nasz własny pasek nawigacyjny
+          // Display the selected screen (ensure selectedTab doesn't exceed array bounds)
+          screens[selectedTab >= 3 ? 0 : selectedTab],
           Positioned(
-            bottom: 16, // Dystans od dołu ekranu
+            bottom: 16, // Distance from bottom of screen
             left: 0,
             right: 0,
             child: Center(
               child: Container(
-                width: MediaQuery.of(context).size.width * 0.90, // 70% szerokości ekranu
+                width: MediaQuery.of(context).size.width * 0.90, // 90% of screen width
                 height: 60,
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.2),
@@ -77,7 +71,18 @@ class MainNavigationScreen extends ConsumerWidget {
     final isSelected = selectedTab == index;
     return GestureDetector(
       onTap: () {
-        ref.read(selectedTabProvider.notifier).state = index;
+        if (index == 3) {
+          // Navigate to AddScreen as a modal for the add button
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const AddScreen(),
+              fullscreenDialog: true, // This makes it slide up from bottom
+            ),
+          );
+        } else {
+          // For other tabs, just update the selected tab
+          ref.read(selectedTabProvider.notifier).state = index;
+        }
       },
       child: Container(
         padding: const EdgeInsets.all(4),

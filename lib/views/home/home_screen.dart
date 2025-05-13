@@ -21,11 +21,11 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncUser = ref.watch(currentUserProvider);
 
-    // final todayTasks = ref.watch(todayTasksProvider);
-    // final taskStats = ref.watch(todayTasksStatsProvider);
+    final todayTasks = ref.watch(todayTasksProvider);
+    final taskStats = ref.watch(todayTasksStatsProvider);
 
-    final todayTasks = ref.watch(mockTodayTasksProvider);
-    final taskStats = ref.watch(mockTodayTasksStatsProvider);
+    // final todayTasks = ref.watch(mockTodayTasksProvider);
+    // final taskStats = ref.watch(mockTodayTasksStatsProvider);
 
 
 

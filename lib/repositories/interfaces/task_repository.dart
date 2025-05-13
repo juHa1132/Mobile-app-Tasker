@@ -1,8 +1,10 @@
 import '../../models/task.dart';
 
 abstract class TaskRepository {
-  // Podstawowe operacje CRUD
-  Future<Task> createTask(Task task);
+  // Update this method signature to include userId
+  Future<Task> createTask(Task task, String userId);
+
+  // ... keep all other methods as they are
   Future<Task?> getTaskById(String id);
   Future<List<Task>> getTasksForUser(String userId);
   Future<List<Task>> getTasksForProject(String projectId);
