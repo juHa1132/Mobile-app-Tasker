@@ -26,16 +26,6 @@ class DriftProjectRoomRepository implements ProjectRoomRepository {
     // Tworzenie projektu
     await _database.into(_database.projectRooms).insert(companion);
 
-    // Dodawanie zadań projektu
-    for (final task in projectRoom.tasks) {
-      // Upewnij się, że zadanie ma prawidłowo ustawione projectId
-      Task taskWithProjectId = task.copyWith(
-        // Zakładam że Task ma pole projectId - dostosuj do twojego modelu
-      );
-
-      await _taskRepository.createTask(taskWithProjectId);
-    }
-
     // Dodawanie administratora jako członka
     await _createProjectMembership(
         projectRoom.id,

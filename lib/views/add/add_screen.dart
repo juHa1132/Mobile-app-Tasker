@@ -484,6 +484,14 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         throw 'User not logged in';
       }
 
+      // Create the user in the database if it doesn't exist
+      final userRepository = ref.read(userRepositoryProvider);
+      final existingUser = await userRepository.getUserById(currentUser.id);
+      if (existingUser == null) {
+        // Create the user in the database
+        await userRepository.createUser(currentUser);
+      }
+
       final startDateTime = DateTime(
         selectedDateStart.year,
         selectedDateStart.month,
@@ -519,7 +527,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       );
 
       final taskRepository = ref.read(taskRepositoryProvider);
-      await taskRepository.createTask(task);
+      await taskRepository.createTask(task, currentUser.id); // Pass the user ID here
 
       ref.read(taskUpdateNotifierProvider.notifier).state++;
 
