@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:tasker_ai/models/task.dart';
+import 'package:tasker_ai/providers/task_providers.dart';
+import 'package:tasker_ai/repositories/repository_providers.dart';
 import 'package:tasker_ai/views/components/progress_circle.dart';
 
+import '../../providers/mock_task_providers.dart';
 import '../../services/auth_service.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -15,6 +20,14 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncUser = ref.watch(currentUserProvider);
+
+    // final todayTasks = ref.watch(todayTasksProvider);
+    // final taskStats = ref.watch(todayTasksStatsProvider);
+
+    final todayTasks = ref.watch(mockTodayTasksProvider);
+    final taskStats = ref.watch(mockTodayTasksStatsProvider);
+
+
 
     return asyncUser.when(
       data: (user) {
@@ -77,18 +90,31 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
 
                     // Cytat motywacyjny
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.withOpacity(0),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.all(4.0),
-                              child: Column(
+                    Stack(
+                      alignment: AlignmentDirectional.center,
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          height: 120,
+                          decoration: BoxDecoration(
+                            color: Colors.yellowAccent,
+                            borderRadius: BorderRadius.circular(48),
+                          ),
+                        ),
+                        Container(
+                        padding: const EdgeInsets.all(16),
+                        height: 103,
+                        width: 380,
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey,
+                          borderRadius: BorderRadius.circular(44),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(4.0),
+                                child: Column(
                                 children: [
                                   Text(
                                     _boringQuote,
@@ -106,92 +132,147 @@ class HomeScreen extends ConsumerWidget {
                                     ),
                                   ),
                                 ],
+                                                                    ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ),]
                     ),
 
                     const SizedBox(height: 24),
 
-                    // Nagłówek zadań na dziś
+                    // Today's tasks header
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Dzisiejsze zadania',
+                          'Today\'s Tasks',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        const Text(
-                          '2/5 ukończone', // W rzeczywistości dane z bazy
-                          style: TextStyle(color: Colors.grey),
-                        ),
+                        taskStats.when(
+                          data: (stats) => Text(
+                            '${stats.completed}/${stats.total} completed',
+                            style: const TextStyle(color: Colors.grey),
+                          ),
+                          loading: () => const SizedBox.shrink(),
+                          error: (_, __) => const SizedBox.shrink(),
+                        )
                       ],
                     ),
 
                     const SizedBox(height: 16),
 
-                    // Lista zadań na dziś - zastąpienie Expanded z ListView na ListView o stałej wysokości
+                    // today's tasks list
                     SizedBox(
-                      height: 250, // Określenie stałej wysokości dla listy zadań
-                      child: ListView.builder(
-                        // physics: const NeverScrollableScrollPhysics(), // Wyłączenie skrolowania dla samej listy
-                        shrinkWrap: true, // Dopasowanie wysokości do zawartości
-                        itemCount: 5, // Przykładowa liczba
-                        itemBuilder: (context, index) {
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            child: ListTile(
-                              leading: Checkbox(
-                                value: index < 2, // Przykładowo 2 ukończone
-                                onChanged: (value) {
-                                  // Aktualizacja statusu zadania
-                                },
+                      height: 250,
+                      child: todayTasks.when(
+                        data: (tasks) {
+                          if (tasks.isEmpty) {
+                            return const Center(
+                              child: Text(
+                                'No tasks for today',
+                                style: TextStyle(color: Colors.grey),
                               ),
-                              title: Text(
-                                'Przykładowe zadanie ${index + 1}',
-                                style: TextStyle(
-                                  decoration: index < 2
-                                      ? TextDecoration.lineThrough
-                                      : null,
+                            );
+                          }
+
+                          return ListView.builder(
+                            shrinkWrap: true,
+                            itemCount: tasks.length,
+                            itemBuilder: (context, index) {
+                              final task = tasks[index];
+                              final timeFormatter = DateFormat('HH:mm');
+                              final startTime = timeFormatter.format(task.dateStart);
+                              final endTime = timeFormatter.format(task.dateEnd);
+
+                              return Card(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                child: ListTile(
+                                  leading: Checkbox(value: task.isCompleted, onChanged: (value) async {
+                                    // Update task completion status
+                                    final taskRepository = ref.read(taskRepositoryProvider);
+                                    await taskRepository.markTaskAsCompleted(task.id, value ?? false,);
+                                    ref.invalidate(todayTasksProvider);
+                                  },),
+                                  title: Text(
+                                    task.title,
+                                    style: TextStyle(
+                                      decoration: task.isCompleted
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (task.description != null)
+                                        Text(task.description!),
+                                      Text('$startTime - $endTime'),
+                                    ],
+                                  ),
+                                  trailing: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _getPriorityColor(task.priority),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      task.priority.toString().split('.').last,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              subtitle: const Text('10:00 - 11:00'),
-                            ),
+                              );
+                            },
                           );
                         },
+                        loading: () => const Center(child: CircularProgressIndicator()),
+                        error: (error, stackTrace) => Center(
+                          child: Text('Error loading tasks: $error'),
+                        ),
                       ),
                     ),
 
                     const SizedBox(height: 16),
 
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        ProgressCircle(
-                          percent: 60,
-                          size: 96,
-                          progressColor: Colors.grey,
-                          backgroundColor: Colors.white60,
-                          strokeWidth: 12,
-                          percentTextStyle: const TextStyle(
-                            fontSize: 20,
-                            color: Colors.black,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 200,
-                          child: Text(
-                            softWrap: true,
-                            'You are 60% done with "John Party"!\nKeep going!',
-                            style: const TextStyle(
+                    // Progress display
+                    taskStats.when(
+                      data: (stats) => Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          ProgressCircle(
+                            percent: stats.percentage,
+                            size: 96,
+                            progressColor: Colors.grey,
+                            backgroundColor: Colors.white60,
+                            strokeWidth: 12,
+                            percentTextStyle: const TextStyle(
                               fontSize: 20,
                               color: Colors.black,
                             ),
                           ),
-                        )
-                      ],
+                          SizedBox(
+                            width: 200,
+                            child: Text(
+                              softWrap: true,
+                              'You are ${stats.percentage.round()}% done with today\'s tasks!\nKeep going!',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                color: Colors.black,
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, __) => const SizedBox.shrink(),
                     ),
 
                     const SizedBox(height: 16),
@@ -243,5 +324,16 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Color _getPriorityColor(TaskPriority priority) {
+    switch(priority) {
+      case TaskPriority.high:
+        return Colors.red;
+      case TaskPriority.low:
+        return Colors.orange;
+      case TaskPriority.medium:
+        return Colors.green;
+    }
   }
 }
