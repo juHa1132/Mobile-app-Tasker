@@ -127,7 +127,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                     return Container(
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.white.withOpacity(0.2)),
+                        border: Border.all(color: Color.fromRGBO(255, 255, 255, 0.1)),
                         color: Colors.transparent,
                       ),
                       padding: const EdgeInsets.all(6),
