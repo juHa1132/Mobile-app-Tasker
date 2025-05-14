@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasker_ai/views/add/add_project_room.dart';
 
 import '../add/add_screen.dart';
 import '../calendar/calendar_screen.dart';
@@ -11,9 +12,11 @@ final selectedTabProvider = StateProvider<int>((ref) => 0);
 class MainNavigationScreen extends ConsumerWidget {
   const MainNavigationScreen({super.key});
 
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(selectedTabProvider);
+
 
     // List of main screens - AddScreen is handled separately as a modal
     final screens = [
@@ -69,16 +72,59 @@ class MainNavigationScreen extends ConsumerWidget {
 
   Widget _buildNavItem(BuildContext context, WidgetRef ref, int index, IconData icon, int selectedTab) {
     final isSelected = selectedTab == index;
+
+
     return GestureDetector(
+
       onTap: () {
         if (index == 3) {
-          // Navigate to AddScreen as a modal for the add button
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const AddScreen(),
-              fullscreenDialog: true, // This makes it slide up from bottom
-            ),
+
+
+          showDialog(
+            context: context,
+            builder: (BuildContext dialogContext) {
+              return Dialog(
+                backgroundColor: Colors.grey[800],
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.task, color: Colors.white),
+                        title: const Text("Add new Task", style:  TextStyle(color: Colors.white)),
+                        onTap: () {
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AddScreen(),
+                              fullscreenDialog: true,
+                            ),
+                          );
+                        },
+                      ),
+                      const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.group, color: Colors.white),
+                        title: const Text("Add new Project Room", style: TextStyle(color: Colors.white)),
+                        onTap: () {
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AddProjectRoom(),
+                              fullscreenDialog: true,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
+
         } else {
           // For other tabs, just update the selected tab
           ref.read(selectedTabProvider.notifier).state = index;

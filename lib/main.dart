@@ -30,9 +30,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isLoggingIn = state.path == '/login' || state.path == '/register';
 
       // if is not logged and not on login or register page, redirect to login
-      if (!isLoggedIn && !isLoggingIn) {
-        return '/login';
-      }
+      //TEN WARUNEK GENEROWAŁ BŁĄD, brak MOŻlIWOŚĆ OTWARCIA /REGISTER ROUTE
+      // if (!isLoggedIn && !isLoggingIn) {
+      //   return '/login';
+      // }
 
       // if is logged and on login or register page, redirect to home
       if (isLoggedIn && isLoggingIn) {
