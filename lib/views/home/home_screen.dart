@@ -35,7 +35,7 @@ class HomeScreen extends ConsumerWidget {
     return asyncUser.when(
       data: (user) {
         return Scaffold(
-          backgroundColor: Color.fromRGBO(16, 10, 18, 1),
+          backgroundColor: Colors.transparent,
           body: SafeArea(
             child: SingleChildScrollView(  // Dodanie SingleChildScrollView tutaj
               child: Padding(
@@ -79,6 +79,8 @@ class HomeScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
+                        
+                        //Image.asset('assets/background/background.png'),
 
                         IconButton(
                           icon: const Icon(Icons.logout, color: Color.fromRGBO(206, 206, 206, 1),),
