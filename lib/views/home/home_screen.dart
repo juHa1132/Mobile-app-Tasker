@@ -32,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
     return asyncUser.when(
       data: (user) {
         return Scaffold(
+          backgroundColor: Color.lerp(Color.fromRGBO(0, 0, 0, 1), Color.fromRGBO(0, 0, 0, 1), 1.0),
           body: SafeArea(
             child: SingleChildScrollView(  // Dodanie SingleChildScrollView tutaj
               child: Padding(
@@ -132,7 +133,7 @@ class HomeScreen extends ConsumerWidget {
                                     ),
                                   ),
                                 ],
-                                                                    ),
+                                ),
                               ),
                             ),
                           ],
@@ -187,8 +188,17 @@ class HomeScreen extends ConsumerWidget {
                               final endTime = timeFormatter.format(task.dateEnd);
 
                               return Card(
+                                color: Color.fromRGBO(44, 24, 47, 1),
                                 margin: const EdgeInsets.only(bottom: 8),
                                 child: ListTile(
+                                  shape: RoundedRectangleBorder(side: BorderSide(
+                                    color: Color.fromRGBO(228, 59, 217, 1),
+                                    width: 2,
+                                    strokeAlign: -1.0
+                                  ),
+                                    borderRadius: BorderRadius.circular(255.0)
+                                  ),
+                                  tileColor: Color.fromRGBO(49, 42, 51, 1), //Color.fromARGB(1, 56, 48, 58),
                                   leading: Checkbox(value: task.isCompleted, onChanged: (value) async {
                                     // Update task completion status
                                     final taskRepository = ref.read(taskRepositoryProvider);
@@ -198,6 +208,8 @@ class HomeScreen extends ConsumerWidget {
                                   title: Text(
                                     task.title,
                                     style: TextStyle(
+                                      color: Color.fromRGBO(212, 212, 212, 1),
+                                      fontWeight: FontWeight.bold,
                                       decoration: task.isCompleted
                                           ? TextDecoration.lineThrough
                                           : null,
@@ -207,7 +219,9 @@ class HomeScreen extends ConsumerWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       if (task.description != null)
-                                        Text(task.description!),
+                                        Text(
+                                            task.description!
+                                        ),
                                       Text('$startTime - $endTime'),
                                     ],
                                   ),
