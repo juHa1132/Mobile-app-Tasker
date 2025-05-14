@@ -28,8 +28,15 @@ class MainNavigationScreen extends ConsumerWidget {
     return Scaffold(
       body: Stack(
         children: [
+          Positioned.fill(child:
+            Image(image:
+              AssetImage('assets/background/background.png'),
+              fit: BoxFit.fill,
+            )
+          ),
           // Display the selected screen (ensure selectedTab doesn't exceed array bounds)
           screens[selectedTab >= 3 ? 0 : selectedTab],
+          // Image.asset('assets/background/background.png'),
           Positioned(
             bottom: 16, // Distance from bottom of screen
             left: 0,
