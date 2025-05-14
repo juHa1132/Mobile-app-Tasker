@@ -32,7 +32,7 @@ class HomeScreen extends ConsumerWidget {
     return asyncUser.when(
       data: (user) {
         return Scaffold(
-          backgroundColor: Color.lerp(Color.fromRGBO(0, 0, 0, 1), Color.fromRGBO(0, 0, 0, 1), 1.0),
+          backgroundColor: Color.fromRGBO(16, 10, 18, 1),
           body: SafeArea(
             child: SingleChildScrollView(  // Dodanie SingleChildScrollView tutaj
               child: Padding(
@@ -60,9 +60,9 @@ class HomeScreen extends ConsumerWidget {
                                 textAlign: TextAlign.center,
                                 'Hello, ${user?.name ?? "Użytkowniku"}',
                                 style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.normal,
+                                  color: Color.fromRGBO(230, 230, 230, 1),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
                               Text(
@@ -78,7 +78,7 @@ class HomeScreen extends ConsumerWidget {
                         ),
 
                         IconButton(
-                          icon: const Icon(Icons.logout),
+                          icon: const Icon(Icons.logout, color: Color.fromRGBO(206, 206, 206, 1),),
                           onPressed: () async {
                             // Wylogowanie
                             await ref.read(authServiceProvider).logout();
@@ -94,21 +94,26 @@ class HomeScreen extends ConsumerWidget {
                     Stack(
                       alignment: AlignmentDirectional.center,
                       children: [
-                        Container(
-                          width: double.infinity,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: Colors.yellowAccent,
-                            borderRadius: BorderRadius.circular(48),
-                          ),
-                        ),
+                        // Container(
+                        //   width: double.infinity,
+                        //   height: 120,
+                        //   decoration: BoxDecoration(
+                        //     color: Color.fromRGBO(158, 44, 152, 1),
+                        //     borderRadius: BorderRadius.circular(48),
+                        //   ),
+                        // ),
                         Container(
                         padding: const EdgeInsets.all(16),
-                        height: 103,
-                        width: 380,
+                        // height: 105,
+                        // width: 380,
                         decoration: BoxDecoration(
-                          color: Colors.blueGrey,
-                          borderRadius: BorderRadius.circular(44),
+                          border: Border.all(
+                            color: Color.fromRGBO(158, 44, 152, 1),
+                            width: 4.0,
+                          ),
+                          color: Color.fromRGBO(53, 21, 55, 1),
+                          borderRadius: BorderRadius.circular(255),
+
                         ),
                         child: Row(
                           children: [
@@ -123,6 +128,7 @@ class HomeScreen extends ConsumerWidget {
                                       fontStyle: FontStyle.normal,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 28,
+                                      color: Color.fromRGBO(244, 244, 244, 1)
                                     ),
                                   ),
                                   Text(
@@ -130,6 +136,7 @@ class HomeScreen extends ConsumerWidget {
                                     style: const TextStyle(
                                       fontStyle: FontStyle.normal,
                                       fontSize: 16,
+                                      color: Color.fromRGBO(244, 244, 244, 1)
                                     ),
                                   ),
                                 ],
@@ -143,13 +150,65 @@ class HomeScreen extends ConsumerWidget {
 
                     const SizedBox(height: 24),
 
+                    // Pinned board header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Pinned board:',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 24,
+                            color: Color.fromRGBO(230, 230, 230, 1),
+                            // fontFamily:
+                          ),
+                        ),
+                      ],
+                    ),
+
+
+                    const SizedBox(height: 4),
+
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Przypięty projekt',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            const LinearProgressIndicator(
+                              value: 0.6, // 60% ukończenia
+                              minHeight: 10,
+                              backgroundColor: Colors.grey,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Projekt TaskerAI - 60% ukończone',
+                              style: TextStyle(color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
                     // Today's tasks header
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Today\'s Tasks',
-                          style: Theme.of(context).textTheme.titleLarge,
+                          'Today\'s deadlines:',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 24,
+                            color: Color.fromRGBO(230, 230, 230, 1),
+                            // fontFamily:
+                          ),
                         ),
                         taskStats.when(
                           data: (stats) => Text(
@@ -162,7 +221,8 @@ class HomeScreen extends ConsumerWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 16),
+
+                    const SizedBox(height: 4),
 
                     // today's tasks list
                     SizedBox(
@@ -188,7 +248,7 @@ class HomeScreen extends ConsumerWidget {
                               final endTime = timeFormatter.format(task.dateEnd);
 
                               return Card(
-                                color: Color.fromRGBO(44, 24, 47, 1),
+                                color: Color.fromRGBO(16, 10, 18, 1),
                                 margin: const EdgeInsets.only(bottom: 8),
                                 child: ListTile(
                                   shape: RoundedRectangleBorder(side: BorderSide(
