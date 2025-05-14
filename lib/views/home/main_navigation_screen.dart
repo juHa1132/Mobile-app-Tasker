@@ -39,7 +39,7 @@ class MainNavigationScreen extends ConsumerWidget {
                 width: MediaQuery.of(context).size.width * 0.90, // 90% of screen width
                 height: 60,
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(1),
+                  color: Color.fromRGBO(228, 221, 221, 0.6),
                   borderRadius: BorderRadius.circular(64),
                   boxShadow: [
                     BoxShadow(
