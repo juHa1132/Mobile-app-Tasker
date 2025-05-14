@@ -294,9 +294,19 @@ class HomeScreen extends ConsumerWidget {
                                       children: [
                                         if (task.description != null)
                                           Text(
-                                              task.description!
+                                              task.description!,
+                                            style: TextStyle(
+                                              color: Colors.grey,
+                                              fontSize: 14,
+                                            ),
                                           ),
-                                        Text('$startTime - $endTime'),
+                                        Text(
+                                            '$startTime - $endTime',
+                                          style: TextStyle(
+                                            color: Colors.grey,
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                     trailing: Container(
@@ -331,41 +341,6 @@ class HomeScreen extends ConsumerWidget {
 
                     const SizedBox(height: 16),
 
-                    // // Progress display
-                    // taskStats.when(
-                    //   data: (stats) => Row(
-                    //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //     children: [
-                    //       ProgressCircle(
-                    //         percent: stats.percentage,
-                    //         size: 96,
-                    //         progressColor: Colors.grey,
-                    //         backgroundColor: Colors.white60,
-                    //         strokeWidth: 12,
-                    //         percentTextStyle: const TextStyle(
-                    //           fontSize: 20,
-                    //           color: Colors.black,
-                    //         ),
-                    //       ),
-                    //       SizedBox(
-                    //         width: 200,
-                    //         child: Text(
-                    //           softWrap: true,
-                    //           'You are ${stats.percentage.round()}% done with today\'s tasks!\nKeep going!',
-                    //           style: const TextStyle(
-                    //             fontSize: 20,
-                    //             color: Colors.black,
-                    //           ),
-                    //         ),
-                    //       )
-                    //     ],
-                    //   ),
-                    //   loading: () => const SizedBox.shrink(),
-                    //   error: (_, __) => const SizedBox.shrink(),
-                    // ),
-
-                    const SizedBox(height: 16),
-
                     // All projects section
                     const Text(
                       'Your Projects',
@@ -379,7 +354,7 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
 
                     SizedBox(
-                      height: 160,
+                      height: 170,
                       child: allProjects.when(
                           data: (projects) {
                             if (projects.isEmpty) {
@@ -415,7 +390,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
 
                     // Dodatkowa przestrzeń na dole
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -455,7 +430,7 @@ class HomeScreen extends ConsumerWidget {
             side: BorderSide(
               color: isPinned
                   ? const Color.fromRGBO(255, 236, 126, 1)
-                  : borderColour[index % 4],
+                  : borderColour[index % 3],
               width: 2,
             ),
           ),
@@ -470,10 +445,11 @@ class HomeScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         projectRoom.title,
+                        maxLines: 1,
                         style: const TextStyle(
-                          color: Color.fromRGBO(230, 230, 230, 1),
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          color: Color.fromRGBO(232, 232, 232, 1),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w400,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -488,15 +464,22 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 if (projectRoom.description != null)
-                  Text(
-                    projectRoom.description!,
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
+                  Container(
+                    height: 42,
+                    child: Text(
+                      projectRoom.description!,
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 14,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
+
+                if (projectRoom.description == null)
+                  const SizedBox(height: 42),
+
                 const SizedBox(height: 12),
                 completionAsync.when(
                   data: (completion) => Column(
