@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tasker_ai/models/task.dart';
-import 'package:tasker_ai/models/recurrence.dart';
-import 'package:tasker_ai/models/remainder_settings.dart';
+import 'package:tasker_ai/models/project_room.dart';
 import 'package:tasker_ai/repositories/implementations/drift/repository_providers.dart';
 import 'package:tasker_ai/services/auth_service.dart';
-import 'package:tasker_ai/providers/task_providers.dart';
+import 'package:tasker_ai/providers/project_room_providers.dart';
 import 'package:uuid/uuid.dart';
-import 'package:intl/intl.dart';
 
 class AddProjectRoom extends ConsumerStatefulWidget {
   const AddProjectRoom({super.key});
@@ -21,20 +18,8 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
   final _descriptionController = TextEditingController();
   final _uuid = const Uuid();
 
-  DateTime selectedDateStart = DateTime.now();
-  DateTime selectedDateEnd = DateTime.now();
-  TimeOfDay startTime = TimeOfDay.now();
-  TimeOfDay endTime = TimeOfDay(
-    hour: DateTime.now().hour + 1,
-    minute: DateTime.now().minute,
-  );
-
-  TaskPriority selectedPriority = TaskPriority.medium;
-  RecurrenceType selectedRecurrence = RecurrenceType.noRecurrence;
-  List<String> tags = [];
-  List<RemainderSettings> reminders = [];
-  String? selectedProjectRoom = 'John\'s Birthday Party';
-  String? selectedPerson = 'Maciek';
+  List<String> invitedUsers = [];
+  bool isTemplate = false;
   bool isLoading = false;
 
   @override
@@ -44,7 +29,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
     super.dispose();
   }
 
-  Widget _buildTextField(String hint, TextEditingController controller) {
+  Widget _buildTextField(String hint, TextEditingController controller, {int maxLines = 1}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -54,6 +39,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
       child: TextField(
         controller: controller,
         style: const TextStyle(color: Colors.white),
+        maxLines: maxLines,
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(color: Colors.grey[400]),
@@ -123,7 +109,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
     );
   }
 
-  Widget _buildTagField() {
+  Widget _buildToggleField(String text, bool value, {required VoidCallback onTap}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -136,16 +122,57 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
                 borderRadius: BorderRadius.circular(25),
               ),
               child: Text(
-                tags.isEmpty ? "Tags" : tags.join(", "),
+                text,
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: value ? Colors.green : Colors.orange,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                value ? Icons.check : Icons.close,
+                color: Colors.black,
+                size: 20,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInviteUsersField() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.grey[800],
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: Text(
+                invitedUsers.isEmpty
+                    ? "Invite users (optional)"
+                    : "${invitedUsers.length} user${invitedUsers.length != 1 ? 's' : ''} invited",
                 style: TextStyle(
-                  color: tags.isEmpty ? Colors.grey[400] : Colors.white,
+                  color: invitedUsers.isEmpty ? Colors.grey[400] : Colors.white,
                 ),
               ),
             ),
           ),
           const SizedBox(width: 12),
           GestureDetector(
-            onTap: _showTagDialog,
+            onTap: _showInviteUsersDialog,
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -153,7 +180,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Icon(
-                Icons.arrow_drop_down,
+                Icons.person_add,
                 color: Colors.black,
                 size: 20,
               ),
@@ -164,134 +191,64 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
     );
   }
 
-  Widget _buildPriorityField() {
-    String priorityText = '${selectedPriority.toString().split('.').last}';
+  void _showInviteUsersDialog() {
+    final emailController = TextEditingController();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: Text(
-                'Priority',
-                style: TextStyle(color: Colors.grey[400]),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            onTap: _showPriorityDialog,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(
-                Icons.arrow_drop_down,
-                color: Colors.black,
-                size: 20,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildReminderField() {
-    List<String> reminderTexts = [];
-    for (var reminder in reminders) {
-      if (reminder.timeBeforeInMinutes < 60) {
-        reminderTexts.add('${reminder.timeBeforeInMinutes} minutes');
-      } else if (reminder.timeBeforeInMinutes < 1440) {
-        int hours = reminder.timeBeforeInMinutes ~/ 60;
-        reminderTexts.add('$hours hour${hours > 1 ? 's' : ''}');
-      } else {
-        int days = reminder.timeBeforeInMinutes ~/ 1440;
-        reminderTexts.add('$days day${days > 1 ? 's' : ''}');
-      }
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: Text(
-                reminders.isEmpty ? "Reminder" : reminderTexts.join(", "),
-                style: TextStyle(
-                  color: reminders.isEmpty ? Colors.grey[400] : Colors.white,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          GestureDetector(
-            onTap: _showReminderDialog,
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(
-                Icons.arrow_drop_down,
-                color: Colors.black,
-                size: 20,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showTagDialog() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.grey[800],
-        title: const Text('Add Tags', style: TextStyle(color: Colors.white)),
+        title: const Text('Invite Users', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Wrap(
-              spacing: 8,
-              children: ['Party', 'Social', 'Work', 'Personal', 'Important'].map((tag) {
-                bool isSelected = tags.contains(tag);
-                return FilterChip(
-                  label: Text(tag),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        tags.add(tag);
-                      } else {
-                        tags.remove(tag);
-                      }
-                    });
-                  },
-                  selectedColor: Colors.orange,
-                  checkmarkColor: Colors.black,
-                );
-              }).toList(),
+            TextField(
+              controller: emailController,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                hintText: 'Enter email address',
+                hintStyle: TextStyle(color: Colors.grey),
+                border: OutlineInputBorder(),
+              ),
             ),
+            const SizedBox(height: 16),
+            if (invitedUsers.isNotEmpty) ...[
+              const Text(
+                'Invited users:',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              ...invitedUsers.map((email) => Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(email, style: const TextStyle(color: Colors.white)),
+                  IconButton(
+                    icon: const Icon(Icons.remove_circle, color: Colors.red),
+                    onPressed: () {
+                      setState(() {
+                        invitedUsers.remove(email);
+                      });
+                      Navigator.pop(context);
+                      _showInviteUsersDialog();
+                    },
+                  ),
+                ],
+              )).toList(),
+            ],
           ],
         ),
         actions: [
+          TextButton(
+            onPressed: () {
+              if (emailController.text.trim().isNotEmpty) {
+                setState(() {
+                  invitedUsers.add(emailController.text.trim());
+                });
+              }
+              Navigator.pop(context);
+            },
+            child: const Text('Add', style: TextStyle(color: Colors.orange)),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Done', style: TextStyle(color: Colors.orange)),
@@ -301,175 +258,11 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
     );
   }
 
-  void _showPriorityDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[800],
-        title: const Text('Select Priority', style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: TaskPriority.values.map((priority) {
-            return ListTile(
-              title: Text(
-                priority.toString().split('.').last.toUpperCase(),
-                style: const TextStyle(color: Colors.white),
-              ),
-              leading: Icon(
-                Icons.flag,
-                color: _getPriorityColor(priority),
-              ),
-              onTap: () {
-                setState(() => selectedPriority = priority);
-                Navigator.pop(context);
-              },
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
-  void _showReminderDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[800],
-        title: const Text('Add Reminder', style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('5 minutes before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 5));
-                });
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('15 minutes before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 15));
-                });
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('1 hour before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 60));
-                });
-                Navigator.pop(context);
-              },
-            ),
-            ListTile(
-              title: const Text('2 hours before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 120));
-                });
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _selectDate(bool isStartDate) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: isStartDate ? selectedDateStart : selectedDateEnd,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Colors.orange,
-              surface: Colors.grey,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        if (isStartDate) {
-          selectedDateStart = picked;
-        } else {
-          selectedDateEnd = picked;
-        }
-      });
-    }
-  }
-
-  Future<void> _selectTime(bool isStartTime) async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: isStartTime ? startTime : endTime,
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.dark(
-              primary: Colors.orange,
-              surface: Colors.grey,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (picked != null) {
-      setState(() {
-        if (isStartTime) {
-          startTime = picked;
-        } else {
-          endTime = picked;
-        }
-      });
-    }
-  }
-
-  Color _getPriorityColor(TaskPriority priority) {
-    switch (priority) {
-      case TaskPriority.high:
-        return Colors.red;
-      case TaskPriority.medium:
-        return Colors.orange;
-      case TaskPriority.low:
-        return Colors.green;
-    }
-  }
-
-  String _formatDate(DateTime date) {
-    return DateFormat('dd.MM.yyyy').format(date);
-  }
-
-  String _formatTime(TimeOfDay time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
-
-  String _getWeekday(DateTime date) {
-    const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-    return weekdays[date.weekday - 1];
-  }
-
-  Future<void> _saveTask() async {
+  Future<void> _saveProjectRoom() async {
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Task name is required'),
+          content: Text('Project name is required'),
           backgroundColor: Colors.red,
         ),
       );
@@ -488,53 +281,34 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
       final userRepository = ref.read(userRepositoryProvider);
       final existingUser = await userRepository.getUserById(currentUser.id);
       if (existingUser == null) {
-        // Create the user in the database
         await userRepository.createUser(currentUser);
       }
 
-      final startDateTime = DateTime(
-        selectedDateStart.year,
-        selectedDateStart.month,
-        selectedDateStart.day,
-        startTime.hour,
-        startTime.minute,
-      );
-
-      final endDateTime = DateTime(
-        selectedDateEnd.year,
-        selectedDateEnd.month,
-        selectedDateEnd.day,
-        endTime.hour,
-        endTime.minute,
-      );
-
-      final task = Task(
+      // Create the project room
+      final projectRoom = ProjectRoom(
         id: _uuid.v4(),
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),
-        isCompleted: false,
-        category: ['General'],
-        positionInCategory: 0,
-        priority: selectedPriority,
-        tag: tags,
-        dateStart: startDateTime,
-        dateEnd: endDateTime,
-        recurrenceType: selectedRecurrence,
-        recurrenceCustomType: null,
-        remainderSettings: reminders,
+        tasks: [], // Start with empty tasks - users can add them later
+        adminId: currentUser.id,
+        invitedUsersId: [currentUser.id, ...invitedUsers], // Include admin in invited users
+        acceptedInvitationUsersId: [currentUser.id], // Admin auto-accepts
+        isTemplate: isTemplate,
       );
 
-      final taskRepository = ref.read(taskRepositoryProvider);
-      await taskRepository.createTask(task, currentUser.id); // Pass the user ID here
+      // Save the project room
+      final projectRoomRepository = ref.read(projectRoomRepositoryProvider);
+      await projectRoomRepository.createProjectRoom(projectRoom);
 
-      ref.read(taskUpdateNotifierProvider.notifier).state++;
+      // Trigger a refresh of the project rooms list
+      ref.read(projectRoomUpdateNotifierProvider.notifier).state++;
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Task created successfully!'),
+            content: Text('Project room created successfully!'),
             backgroundColor: Colors.green,
           ),
         );
@@ -544,7 +318,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error saving task: $e'),
+            content: Text('Error creating project room: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -573,7 +347,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
         ),
         actions: [
           TextButton(
-            onPressed: isLoading ? null : _saveTask,
+            onPressed: isLoading ? null : _saveProjectRoom,
             child: isLoading
                 ? const SizedBox(
               width: 16,
@@ -596,33 +370,50 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildTextField('Project Name...', _titleController),
-            _buildTextField('Description...', _descriptionController),
+            _buildTextField('Description...', _descriptionController, maxLines: 3),
 
+            _buildSectionHeader('Team', Icons.people),
+            _buildInviteUsersField(),
 
-
-            _buildSectionHeader('Calendar', Icons.calendar_today),
-            _buildDropdownField(
-              '${_formatDate(selectedDateStart)} ${_formatTime(startTime)} (${_getWeekday(selectedDateStart)})',
-              onTap: () async {
-                await _selectDate(true);
-                await _selectTime(true);
-              },
-            ),
-            _buildDropdownField(
-              '${_formatDate(selectedDateEnd)} ${_formatTime(endTime)} (${_getWeekday(selectedDateEnd)})',
-              onTap: () async {
-                await _selectDate(false);
-                await _selectTime(false);
-              },
+            _buildSectionHeader('Settings', Icons.settings),
+            _buildToggleField(
+              'Save as template',
+              isTemplate,
+              onTap: () => setState(() => isTemplate = !isTemplate),
             ),
 
-            _buildSectionHeader('Advanced', Icons.tune),
-            _buildTagField(),
-            _buildPriorityField(),
-            _buildReminderField(),
-
-            _buildSectionHeader('Friends', Icons.people),
-            // _buildFriendsField(),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[800],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Project Info',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '• You will be the project administrator\n'
+                        '• Invited users will receive notifications\n'
+                        '• You can add tasks after creating the project\n'
+                        '• Templates can be reused for similar projects',
+                    style: TextStyle(
+                      color: Colors.grey[400],
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
