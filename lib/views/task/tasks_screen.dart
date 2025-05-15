@@ -1,52 +1,68 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasker_ai/providers/project_room_providers.dart';
+import 'package:tasker_ai/providers/task_providers.dart';
+import 'package:tasker_ai/repositories/repository_providers.dart';
+import 'package:intl/intl.dart';
+import 'package:tasker_ai/models/task.dart';
 
-class TasksScreen extends StatefulWidget {
-  const TasksScreen({Key? key}) : super(key: key);
+class TasksScreen extends ConsumerStatefulWidget {
+  const TasksScreen({super.key});
 
   @override
-  _TasksScreenState createState() => _TasksScreenState();
+  ConsumerState<TasksScreen> createState() => _TasksScreenState();
 }
 
-class _TasksScreenState extends State<TasksScreen> {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
-      home: ProjectRoomsScreen(),
-    );
-  }
-}
-
-class ProjectRoomsScreen extends StatelessWidget {
-  final List<Map<String, dynamic>> boards = [
-    {'title': 'John Birthday Party', 'color': Colors.deepPurple},
-    {'title': 'Groceries and purchases', 'color': Colors.indigo},
-    {'title': 'Figma mockups TaskerAI', 'color': Colors.purple},
-    {'title': 'Another board idea', 'color': Colors.green},
-    {'title': 'Something else ToDo', 'color': Colors.redAccent},
-    {'title': 'Another board idea', 'color': Colors.blue},
-    {'title': 'John Birthday Party', 'color': Colors.deepOrange},
-  ];
+class _TasksScreenState extends ConsumerState<TasksScreen> {
+  String _selectedView = "Project Room";
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Color(0xFF1A0F2A),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Column(
-            children: [
-              _buildSearchBar(),
-              SizedBox(height: 10),
-              _buildToggleButtons(),
-              SizedBox(height: 10),
-              Expanded(child: _buildBoardGrid()),
-            ],
-          ),
-        ),
-      ),
+    final allProjects = ref.watch(userProjectRoomsProvider);
+    final allTasks = ref.watch(allTasksProvider);
+
+    return allProjects.when(
+      data: (projects) {
+        return allTasks.when(
+          data: (tasks) {
+            return Scaffold(
+              backgroundColor: Colors.transparent,
+              body: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    children: [
+                      _buildSearchBar(),
+                      SizedBox(height: 10),
+                      _buildToggleButtons(),
+                      SizedBox(height: 10),
+                      Expanded(
+                        child:
+                            _selectedView == 'Project Rooms'
+                                ? _buildBoardGrid(projects, ref)
+                                : _buildTaskList(tasks, ref),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+          loading:
+              () => const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              ),
+          error:
+              (error, stackTrace) =>
+                  Scaffold(body: Center(child: Text('Error: $error'))),
+        );
+      },
+      loading:
+          () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error:
+          (error, stackTrace) =>
+              Scaffold(body: Center(child: Text('Error: $error'))),
     );
   }
 
@@ -72,7 +88,7 @@ class ProjectRoomsScreen extends StatelessWidget {
         CircleAvatar(
           backgroundColor: Colors.white12,
           child: Icon(Icons.tune, color: Colors.white70),
-        )
+        ),
       ],
     );
   }
@@ -80,58 +96,268 @@ class ProjectRoomsScreen extends StatelessWidget {
   Widget _buildToggleButtons() {
     return Row(
       children: [
-        _buildTag('Project Rooms', isSelected: true),
+        _buildTag(
+          'Project Rooms',
+          isSelected: _selectedView == 'Project Rooms' ? true : false,
+        ),
         SizedBox(width: 8),
-        _buildTag('Tasks'),
+        _buildTag('Tasks', isSelected: _selectedView == 'Tasks' ? true : false),
       ],
     );
   }
 
   Widget _buildTag(String label, {bool isSelected = false}) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: isSelected ? Colors.purple : Colors.white10,
-        borderRadius: BorderRadius.circular(20),
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedView = label;
+        });
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? Colors.purple : Colors.white10,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(label, style: TextStyle(color: Colors.white)),
       ),
-      child: Text(label, style: TextStyle(color: Colors.white)),
     );
   }
 
-  Widget _buildBoardGrid() {
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 1.2,
-      ),
-      itemCount: boards.length,
+  Widget _buildTaskList(tasks, ref) {
+    if (tasks.isEmpty) {
+      return const Center(
+        child: Text(
+          'No tasks yet, Create you first task!',
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: tasks.length,
       itemBuilder: (context, index) {
-        final board = boards[index];
-        return Container(
-          decoration: BoxDecoration(
-            color: board['color'],
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
+        final task = tasks[index];
+        final timeFormatter = DateFormat('HH:mm');
+        final startTime = timeFormatter.format(task.dateStart);
+        final endTime = timeFormatter.format(task.dateEnd);
+
+        return Card(
+          color: Color.fromRGBO(16, 10, 18, 1),
+          margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            shape: RoundedRectangleBorder(side: BorderSide(
+                color: Color.fromRGBO(228, 59, 217, 1),
+                width: 2,
+                strokeAlign: -1.0
+            ),
+                borderRadius: BorderRadius.circular(255.0)
+            ),
+            tileColor: Color.fromRGBO(49, 42, 51, 1), //Color.fromARGB(1, 56, 48, 58),
+            leading: Checkbox(value: task.isCompleted, onChanged: (value) async {
+              // Update task completion status
+              final taskRepository = ref.read(taskRepositoryProvider);
+              await taskRepository.markTaskAsCompleted(task.id, value ?? false,);
+              ref.invalidate(todayTasksProvider);
+            },),
+            title: Text(
+              task.title,
+              style: TextStyle(
+                color: Color.fromRGBO(212, 212, 212, 1),
+                fontWeight: FontWeight.bold,
+                decoration: task.isCompleted
+                    ? TextDecoration.lineThrough
+                    : null,
+              ),
+            ),
+            subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Due: 05.05.2025', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                Spacer(),
-                Text(board['title'], style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Icon(Icons.arrow_forward, color: Colors.white),
-                )
+                if (task.description != null)
+                  Text(
+                    task.description!,
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                Text(
+                  '$startTime - $endTime',
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 14,
+                  ),
+                ),
               ],
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: _getPriorityColor(task.priority),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                task.priority.toString().split('.').last,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                ),
+              ),
             ),
           ),
         );
       },
+
     );
   }
+
+  Color _getPriorityColor(TaskPriority priority) {
+    switch(priority) {
+      case TaskPriority.high:
+        return Colors.red;
+      case TaskPriority.low:
+        return Colors.orange;
+      case TaskPriority.medium:
+        return Colors.green;
+      default:
+        return Colors.grey; // fallback
+    }
+  }
 }
+
+Widget _buildBoardGrid(projects, ref) {
+  if (projects.isEmpty) {
+    return const Center(
+      child: Text(
+        'No projects yet, Create you first project!',
+        style: TextStyle(color: Colors.grey),
+      ),
+    );
+  }
+
+  return GridView.builder(
+    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      crossAxisSpacing: 10,
+      mainAxisSpacing: 10,
+      childAspectRatio: 1.1,
+    ),
+    itemCount: projects.length,
+    itemBuilder: (context, index) {
+      final project = projects[index];
+      return Container(child: _buildProjectCard(ref, project, index));
+    },
+  );
+}
+
+Widget _buildProjectCard(WidgetRef ref, projectRoom, int index) {
+  final borderColour = [
+    Color.fromRGBO(141, 202, 255, 1),
+    Color.fromRGBO(96, 220, 119, 1),
+    Color.fromRGBO(240, 110, 110, 1),
+  ];
+
+  return Consumer(
+    builder: (context, ref, child) {
+      final completionAsync = ref.watch(
+        projectCompletionProvider(projectRoom.id),
+      );
+
+      return Card(
+        color: const Color.fromRGBO(49, 42, 51, 1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: borderColour[index % 3], width: 2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      projectRoom.title,
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: Color.fromRGBO(232, 232, 232, 1),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (projectRoom.description != null)
+                Container(
+                  height: 42,
+                  child: Text(
+                    projectRoom.description!,
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+              if (projectRoom.description == null) const SizedBox(height: 42),
+
+              const SizedBox(height: 12),
+              completionAsync.when(
+                data:
+                    (completion) => Column(
+                      children: [
+                        LinearProgressIndicator(
+                          value: completion / 100,
+                          minHeight: 8,
+                          backgroundColor: const Color.fromRGBO(53, 21, 55, 1),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Color.fromRGBO(158, 44, 152, 1),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${projectRoom.tasks.length} tasks',
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Text(
+                              '${completion.round()}% complete',
+                              style: const TextStyle(
+                                color: Color.fromRGBO(158, 44, 152, 1),
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                loading: () => const LinearProgressIndicator(),
+                error: (_, __) => const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+//
+
+
+
+
 

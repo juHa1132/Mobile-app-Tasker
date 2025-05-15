@@ -60,3 +60,30 @@ class TaskStats {
 
   double get percentage => total == 0 ? 0.0 : (completed / total) * 100;
 }
+
+//provider to get all tasks for user
+final allTasksProvider = FutureProvider<List<Task>>((ref) async {
+  // Watch the update notifier to refresh when tasks change
+  ref.watch(taskUpdateNotifierProvider);
+  final taskRepository = ref.watch(taskRepositoryProvider);
+  final currentUser = await ref.watch(currentUserProvider.future);
+
+  if (currentUser == null) {
+    return [];
+  }
+
+  // Get today's
+
+  try {
+    // Get tasks in today's date range
+    final tasks = await taskRepository.getTasksForUser(
+      currentUser.id,
+    );
+
+    return tasks;
+  } catch (e) {
+    // Log error and return empty list
+    print('Error fetching today\'s tasks: $e');
+    return [];
+  }
+});
