@@ -278,6 +278,8 @@ class HomeScreen extends ConsumerWidget {
                                       final taskRepository = ref.read(taskRepositoryProvider);
                                       await taskRepository.markTaskAsCompleted(task.id, value ?? false,);
                                       ref.invalidate(todayTasksProvider);
+                                      //unieważnij providera allTasks który jest wykorzystywany w task_scree
+                                      ref.invalidate(allTasksProvider);
                                     },),
                                     title: Text(
                                       task.title,
