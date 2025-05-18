@@ -87,3 +87,4 @@ final allTasksProvider = FutureProvider<List<Task>>((ref) async {
     return [];
   }
 });
+

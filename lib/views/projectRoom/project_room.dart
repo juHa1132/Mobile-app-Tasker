@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasker_ai/models/project_room.dart';
+import 'package:tasker_ai/models/task.dart';
+import 'package:tasker_ai/providers/task_providers.dart';
+import 'package:tasker_ai/repositories/repository_providers.dart';
+
+class PartyTasksScreen extends ConsumerStatefulWidget {
+  final ProjectRoom project;
+  final int index;
+
+  const PartyTasksScreen({super.key, required this.project, required this.index});
+
+  @override
+  ConsumerState<PartyTasksScreen> createState() => _PartyTasksScreenState();
+}
+
+class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
+  List<Task>? _allTasks;
+  List<Task>? _tasks;
+  List<Task>? _completedTasks;
+
+
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+
+    final projectRoomRepository = ref.read(projectRoomRepositoryProvider);
+    final ProjectRoom? projectRoom = await projectRoomRepository.getProjectRoomById(widget.project.id);
+
+
+    setState(() {
+      _allTasks = projectRoom!.tasks;
+      _tasks = _allTasks!.where((t) => !t.isCompleted).toList();
+      _completedTasks = _allTasks!.where((t) => t.isCompleted).toList();
+    });
+  }
+
+  void _toggleTask(Task task, bool value) async {
+    final repo = ref.read(taskRepositoryProvider);
+    await repo.markTaskAsCompleted(task.id, value);
+    ref.invalidate(allTasksProvider);
+    await _loadData();
+  }
+
+  Widget _buildTaskCard(Task task, bool isCompleted) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: isCompleted
+              ? [Colors.green.withOpacity(0.2), Colors.green.withOpacity(0.1)]
+              : [Colors.purple.withOpacity(0.3), Colors.black12],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isCompleted ? Colors.green : Colors.purpleAccent,
+          width: 1.5,
+        ),
+      ),
+      child: ListTile(
+        leading: Checkbox(
+          value: task.isCompleted,
+          onChanged: (val) => _toggleTask(task, val ?? false),
+        ),
+        title: Text(
+          task.title,
+          style: TextStyle(
+            color: isCompleted ? Colors.grey : Colors.white,
+            decoration:
+            isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+          ),
+        ),
+        subtitle: Text(
+          // "Due: ${DateFormat('dd.MM.yyyy').format(task.dueDate)}",
+          "Due: 5:05:2025",
+          style: TextStyle(
+            color: isCompleted ? Colors.grey : Colors.white70,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    // final gradientColour = [
+    //   Color.fromRGBO(91, 60, 56, 1), // yellow
+    //   Color.fromRGBO(53, 47, 91, 1), // blue
+    //   Color.fromRGBO(64, 61, 69, 1), // green
+    //   Color.fromRGBO(93, 67, 94, 1), // white
+    //   Color.fromRGBO(89, 38, 65, 1), // red
+    // ];
+
+    final gradientColour = [
+      Colors.yellow, // yellow
+      Colors.blueAccent ,// blue
+      Colors.green,// green
+      Colors.white, // white
+      Colors.redAccent, // red
+    ];
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: ListView(
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient:  LinearGradient(
+                    colors: [Colors.deepPurple, gradientColour[widget.index % 5],],
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children:  [
+                    Text(
+                      widget.project.title,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      "Private",
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Avatars placeholder
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(
+                  6,
+                      (index) => const CircleAvatar(
+                    radius: 20,
+                    backgroundColor: Colors.grey,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text("ToDo", style: TextStyle(color: Colors.white)),
+              const SizedBox(height: 8),
+              if (_tasks != null)
+                ..._tasks!.map((task) => _buildTaskCard(task, false)),
+              const SizedBox(height: 16),
+              const Text("Completed", style: TextStyle(color: Colors.grey)),
+              const SizedBox(height: 8),
+              if (_completedTasks != null)
+                ..._completedTasks!.map((task) => _buildTaskCard(task, true)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

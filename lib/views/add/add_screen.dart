@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasker_ai/models/project_room.dart';
 import 'package:tasker_ai/models/task.dart';
 import 'package:tasker_ai/models/recurrence.dart';
 import 'package:tasker_ai/models/remainder_settings.dart';
+import 'package:tasker_ai/providers/project_room_providers.dart';
 import 'package:tasker_ai/repositories/implementations/drift/repository_providers.dart';
 import 'package:tasker_ai/services/auth_service.dart';
 import 'package:tasker_ai/providers/task_providers.dart';
@@ -33,7 +35,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
   RecurrenceType selectedRecurrence = RecurrenceType.noRecurrence;
   List<String> tags = [];
   List<RemainderSettings> reminders = [];
-  String? selectedProjectRoom = 'John\'s Birthday Party';
+  ProjectRoom? selectedProjectRoom;
   String? selectedPerson = 'Maciek';
   bool isLoading = false;
 
@@ -256,6 +258,49 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           ),
         ],
       ),
+    );
+  }
+
+
+  //funkcja pokazująca dialog dostępnych project roomów i aktualizująca selectedRoom
+  Future<void> _selectProjectRoom() async {
+    final projectRooms = await ref.read(userProjectRoomsProvider.future);
+
+    showDialog(
+
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.grey[800],
+
+          title: const Text("Wybierz projekt", style: const TextStyle(color: Colors.white),),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: projectRooms.length,
+              itemBuilder: (context, index) {
+                final room = projectRooms[index];
+                return ListTile(
+                  title: Text(room.title,  style: const TextStyle(color: Colors.white),),
+                  onTap: () {
+                    setState(() {
+                      selectedProjectRoom = room;
+                    });
+                    Navigator.pop(context); // zamyka dialog
+                  },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Anuluj", style: TextStyle(color: Colors.orange)),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -524,6 +569,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         recurrenceType: selectedRecurrence,
         recurrenceCustomType: null,
         remainderSettings: reminders,
+        projectId: selectedProjectRoom?.id,
       );
 
       final taskRepository = ref.read(taskRepositoryProvider);
@@ -599,7 +645,12 @@ class _AddScreenState extends ConsumerState<AddScreen> {
             _buildTextField('Description...', _descriptionController),
 
             _buildSectionHeader('Project-room', Icons.folder),
-            _buildDropdownField(selectedProjectRoom ?? 'Select Project'),
+            _buildDropdownField(selectedProjectRoom?.title ?? 'Select Project',
+            onTap: () async {
+              await _selectProjectRoom();
+            },
+            ),
+            
             _buildDropdownField(selectedPerson ?? 'Select Person'),
 
             _buildSectionHeader('Calendar', Icons.calendar_today),

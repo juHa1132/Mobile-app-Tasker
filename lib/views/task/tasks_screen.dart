@@ -6,6 +6,7 @@ import 'package:tasker_ai/providers/task_providers.dart';
 import 'package:tasker_ai/repositories/repository_providers.dart';
 import 'package:intl/intl.dart';
 import 'package:tasker_ai/models/task.dart';
+import 'package:tasker_ai/views/projectRoom/project_room.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
   const TasksScreen({super.key});
@@ -294,6 +295,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   Widget _buildProjectCard(WidgetRef ref, projectRoom, int index) {
+
+
     final borderColour = [
       Color.fromRGBO(255, 236, 126, 1), // yellow
       Color.fromRGBO(131, 197, 253, 1), // blue
@@ -316,110 +319,116 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           projectCompletionProvider(projectRoom.id),
         );
 
-        return Card(
-          color: const Color.fromRGBO(49, 42, 51, 1),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: borderColour[index % 5], width: 2),
-          ),
-          child: Container(
-            decoration: BoxDecoration(
+        return InkWell(
+          onTap: () {Navigator.push(context,
+            MaterialPageRoute(
+              builder: (context) => PartyTasksScreen(project: projectRoom, index: index), // Twój nowy ekran
+            ));},
+          child: Card(
+            color: const Color.fromRGBO(49, 42, 51, 1),
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              gradient: LinearGradient(
-                colors: [
-                  gradientColour[index % 5],
-                  Color.fromRGBO(53, 21, 55, 1),
-                ],
-                begin: Alignment.bottomLeft,
-                end: Alignment.topRight,
-                tileMode: TileMode.clamp,
-              ),
+              side: BorderSide(color: borderColour[index % 5], width: 2),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          projectRoom.title,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            color: Color.fromRGBO(232, 232, 232, 1),
-                            fontSize: 20,
-                            fontWeight: FontWeight.w400,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  colors: [
+                    gradientColour[index % 5],
+                    Color.fromRGBO(53, 21, 55, 1),
+                  ],
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
+                  tileMode: TileMode.clamp,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            projectRoom.title,
+                            maxLines: 1,
+                            style: const TextStyle(
+                              color: Color.fromRGBO(232, 232, 232, 1),
+                              fontSize: 20,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (projectRoom.description != null)
+                      Container(
+                        height: 42,
+                        child: Text(
+                          projectRoom.description!,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                          ),
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  if (projectRoom.description != null)
-                    Container(
-                      height: 42,
-                      child: Text(
-                        projectRoom.description!,
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 14,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+
+                    if (projectRoom.description == null)
+                      const SizedBox(height: 42),
+
+                    const SizedBox(height: 12),
+                    completionAsync.when(
+                      data:
+                          (completion) => Column(
+                            children: [
+                              LinearProgressIndicator(
+                                value: completion / 100,
+                                minHeight: 8,
+                                backgroundColor: const Color.fromRGBO(
+                                  53,
+                                  21,
+                                  55,
+                                  1,
+                                ),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                  Color.fromRGBO(158, 44, 152, 1),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    '${projectRoom.tasks.length} tasks',
+                                    style: const TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${completion.round()}% complete',
+                                    style: const TextStyle(
+                                      color: Color.fromRGBO(158, 44, 152, 1),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                      loading: () => const LinearProgressIndicator(),
+                      error: (_, __) => const SizedBox.shrink(),
                     ),
-
-                  if (projectRoom.description == null)
-                    const SizedBox(height: 42),
-
-                  const SizedBox(height: 12),
-                  completionAsync.when(
-                    data:
-                        (completion) => Column(
-                          children: [
-                            LinearProgressIndicator(
-                              value: completion / 100,
-                              minHeight: 8,
-                              backgroundColor: const Color.fromRGBO(
-                                53,
-                                21,
-                                55,
-                                1,
-                              ),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color.fromRGBO(158, 44, 152, 1),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  '${projectRoom.tasks.length} tasks',
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                Text(
-                                  '${completion.round()}% complete',
-                                  style: const TextStyle(
-                                    color: Color.fromRGBO(158, 44, 152, 1),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, __) => const SizedBox.shrink(),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
