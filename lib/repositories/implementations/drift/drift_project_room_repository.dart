@@ -112,6 +112,20 @@ class DriftProjectRoomRepository implements ProjectRoomRepository {
   }
 
   @override
+  Future<void> updateProjectRoomTitle(ProjectRoom projectRoom, String newTitle) async {
+    // Aktualizacja projektu
+    await (_database.update(_database.projectRooms)
+      ..where((p) => p.id.equals(projectRoom.id)))
+        .write(
+      drift.ProjectRoomsCompanion(
+        title: drift.Value(newTitle),
+      )
+    );
+
+
+  }
+
+  @override
   Future<ProjectRoom> updateProjectRoom(ProjectRoom projectRoom) async {
     // Aktualizacja projektu
     await (_database.update(_database.projectRooms)

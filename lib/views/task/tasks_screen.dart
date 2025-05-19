@@ -6,6 +6,7 @@ import 'package:tasker_ai/providers/task_providers.dart';
 import 'package:tasker_ai/repositories/repository_providers.dart';
 import 'package:intl/intl.dart';
 import 'package:tasker_ai/models/task.dart';
+import 'package:tasker_ai/views/edit/edit_task.dart';
 import 'package:tasker_ai/views/projectRoom/project_room.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
@@ -186,6 +187,17 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           color: Colors.transparent,
           margin: const EdgeInsets.only(bottom: 8),
           child: ListTile(
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => EditTaskScreen(task: task),
+                ),
+              );
+              _loadData();
+              setState(() {});
+            },
+
             shape: RoundedRectangleBorder(
               side: BorderSide(
                 color: Color.fromRGBO(228, 59, 217, 1),
@@ -201,7 +213,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               onChanged: (value) async {
                 // Update task completion status
                 final taskRepository = ref.read(taskRepositoryProvider);
-                await taskRepository.markTaskAsCompleted(task.id, value ?? false);
+                await taskRepository.markTaskAsCompleted(
+                  task.id,
+                  value ?? false,
+                );
 
                 // Notify the app that tasks have changed
                 ref.read(appStateProvider.notifier).incrementTasksVersion();
@@ -209,7 +224,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 // Also invalidate the specific task providers to refresh UI
                 ref.invalidate(todayTasksProvider);
                 ref.invalidate(todayTasksStatsProvider);
-                ref.invalidate(allTasksProvider); // Add this line to invalidate allTasksProvider
+                ref.invalidate(
+                  allTasksProvider,
+                ); // Add this line to invalidate allTasksProvider
 
                 // Reload the local data to update the UI
                 await _loadData(); // Add this line to reload the data
@@ -294,7 +311,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   Widget _buildProjectCard(WidgetRef ref, projectRoom, int index) {
     // Calculate completion with the project object, not the ID
-    final completionPercentage = ref.watch(projectCompletionProvider(projectRoom));
+    final completionPercentage = ref.watch(
+      projectCompletionProvider(projectRoom),
+    );
 
     final borderColour = [
       Color.fromRGBO(255, 236, 126, 1), // yellow
@@ -315,16 +334,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     return InkWell(
       onTap: () async {
         await Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => PartyTasksScreen(project: projectRoom, index: index),
-            )
+          context,
+          MaterialPageRoute(
+            builder:
+                (context) =>
+                    PartyTasksScreen(project: projectRoom, index: index),
+          ),
         );
 
         _loadData();
-        setState(() {
-
-        });
+        setState(() {});
       },
       child: Card(
         color: const Color.fromRGBO(49, 42, 51, 1),
@@ -373,16 +392,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     height: 42,
                     child: Text(
                       projectRoom.description!,
-                      style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 14,
-                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 14),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                if (projectRoom.description == null)
-                  const SizedBox(height: 42),
+                if (projectRoom.description == null) const SizedBox(height: 42),
                 const SizedBox(height: 12),
                 Column(
                   children: [
