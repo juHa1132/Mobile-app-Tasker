@@ -110,6 +110,62 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
     );
   }
 
+  Future<void> _deleteProject() async {
+    // Pokaż dialog i poczekaj na wynik (true = potwierdza usunięcie)
+    final bool? shouldDelete = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // nie zamkniesz dialogu klikając na tło
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.grey[800],
+          title: const Text('Confirm', style: TextStyle(color: Colors.white)),
+          content: const Text('Do you want to delete Project Room?',  style: TextStyle(color: Colors.white)),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel',  style: TextStyle(color: Colors.orange)),
+              onPressed: () {
+                Navigator.of(context).pop(false); // zwróć false
+              },
+            ),
+            TextButton(
+              child: const Text('Delete',  style: TextStyle(color: Colors.red)),
+              onPressed: () {
+                Navigator.of(context).pop(true); // zwróć true
+              },
+            ),
+          ],
+        );
+      },
+    );
+
+    // Jeśli użytkownik potwierdził (true), wykonaj usunięcie
+    if (shouldDelete == true) {
+      try {
+        // tu wrzuć swoją logikę usuwania, np.:
+        final taskRepository = ref.read(projectRoomRepositoryProvider);
+        await taskRepository.deleteProjectRoom(widget.project.id);
+
+        ref.read(appStateProvider.notifier).incrementProjectRoomsVersion();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Task was deleted!'),
+              backgroundColor: Colors.blue,
+            ),
+          );
+          Navigator.of(context).pop();
+        }
+
+      } catch (e) {
+        // obsłuż błąd usuwania
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error while deleteing: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // final gradientColour = [
@@ -229,6 +285,24 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
               const SizedBox(height: 8),
               if (_completedTasks != null)
                 ..._completedTasks!.map((task) => _buildTaskCard(task, true)),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: Icon(Icons.delete, color: Colors.orange, size: 16),
+                  label: Text(
+                    'Delete Project Room',
+                    style: TextStyle(color: Colors.orange, fontSize: 16),
+                  ),
+                  onPressed: () {
+                    _deleteProject();
+                  },
+                  style: TextButton.styleFrom(
+                    // usuń padding jeśli chcesz mniejszy przycisk
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  ),
+                ),
+              ),
+
             ],
           ),
         ),
