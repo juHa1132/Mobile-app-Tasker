@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasker_ai/models/project_room.dart';
 import 'package:tasker_ai/models/task.dart';
+import 'package:tasker_ai/providers/project_room_providers.dart';
 import 'package:tasker_ai/providers/task_providers.dart';
 import 'package:tasker_ai/repositories/repository_providers.dart';
 
@@ -45,7 +46,16 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
   void _toggleTask(Task task, bool value) async {
     final repo = ref.read(taskRepositoryProvider);
     await repo.markTaskAsCompleted(task.id, value);
+
+    // Invalidate task providers
     ref.invalidate(allTasksProvider);
+
+    // Force UI refresh for project rooms
+    ref.read(projectRoomUiRefreshProvider.notifier).state++;
+
+    // Invalidate the project completion provider
+    ref.invalidate(projectCompletionProvider(widget.project.id));
+
     await _loadData();
   }
 

@@ -273,7 +273,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         return AlertDialog(
           backgroundColor: Colors.grey[800],
 
-          title: const Text("Wybierz projekt", style: const TextStyle(color: Colors.white),),
+          title: const Text("Select project", style: const TextStyle(color: Colors.white),),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView.builder(
@@ -576,6 +576,8 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       await taskRepository.createTask(task, currentUser.id); // Pass the user ID here
 
       ref.read(taskUpdateNotifierProvider.notifier).state++;
+
+      ref.read(appStateProvider.notifier).incrementTasksVersion();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

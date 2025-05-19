@@ -279,9 +279,21 @@ class HomeScreen extends ConsumerWidget {
                                     leading: Checkbox(value: task.isCompleted, onChanged: (value) async {
                                       // Update task completion status
                                       final taskRepository = ref.read(taskRepositoryProvider);
-                                      await taskRepository.markTaskAsCompleted(task.id, value ?? false,);
+                                      await taskRepository.markTaskAsCompleted(task.id, value ?? false);
+
+                                      // Invalidate task providers
                                       ref.invalidate(todayTasksProvider);
                                       ref.invalidate(allTasksProvider);
+
+                                      // Trigger a refresh of completion percentage calculation
+                                      if (task.projectId != null) {
+                                        // Get the current refresh map
+                                        final refreshMap = {...ref.read(projectRefreshStateProvider)};
+                                        // Increment the refresh counter for this project
+                                        refreshMap[task.projectId!] = (refreshMap[task.projectId!] ?? 0) + 1;
+                                        // Update the provider
+                                        ref.read(projectRefreshStateProvider.notifier).state = refreshMap;
+                                      }
                                     },),
                                     title: Text(
                                       task.title,
@@ -433,9 +445,10 @@ class HomeScreen extends ConsumerWidget {
       Color.fromRGBO(89, 38, 65, 1), // red
     ];
 
+    final completionPercentage = ref.watch(projectCompletionPercentageProvider(projectRoom.id));
+
     return Consumer(
       builder: (context, ref, child) {
-        final completionAsync = ref.watch(projectCompletionProvider(projectRoom.id));
 
         return Card(
           color: const Color.fromRGBO(49, 42, 51, 1),
@@ -503,42 +516,38 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 42),
             
                   const SizedBox(height: 12),
-                  completionAsync.when(
-                    data: (completion) => Column(
-                      children: [
-                        LinearProgressIndicator(
-                          value: completion / 100,
-                          minHeight: 8,
-                          backgroundColor: const Color.fromRGBO(53, 21, 55, 1),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color.fromRGBO(158, 44, 152, 1),
+                  Column(
+                    children: [
+                      LinearProgressIndicator(
+                        value: completionPercentage / 100,
+                        minHeight: 8,
+                        backgroundColor: const Color.fromRGBO(53, 21, 55, 1),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          Color.fromRGBO(158, 44, 152, 1),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${projectRoom.tasks.length} tasks',
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '${projectRoom.tasks.length} tasks',
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 12,
-                              ),
+                          Text(
+                            '${completionPercentage.round()}% complete',
+                            style: const TextStyle(
+                              color: Color.fromRGBO(158, 44, 152, 1),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
                             ),
-                            Text(
-                              '${completion.round()}% complete',
-                              style: const TextStyle(
-                                color: Color.fromRGBO(158, 44, 152, 1),
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    loading: () => const LinearProgressIndicator(),
-                    error: (_, __) => const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -201,19 +201,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               onChanged: (value) async {
                 // Update task completion status
                 final taskRepository = ref.read(taskRepositoryProvider);
+                await taskRepository.markTaskAsCompleted(task.id, value ?? false);
 
-                //aktualizacja zadania
-                await taskRepository.markTaskAsCompleted(
-                  task.id,
-                  value ?? false,
-                );
-
-                // unieważnij cache providera
+                // Invalidate task providers
                 ref.invalidate(allTasksProvider);
-                //unieważnij też providera z home_screena
                 ref.invalidate(todayTasksProvider);
 
-                // ponownie załaduj dane i odśwież UI
+                // Force UI refresh for project rooms
+                ref.read(projectRoomUiRefreshProvider.notifier).state++;
+
+                if (task.projectId != null) {
+                  ref.invalidate(projectCompletionProvider(task.projectId!));
+                }
+
+                // Reload data
                 await _loadData();
               },
             ),
@@ -409,14 +410,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                     '${projectRoom.tasks.length} tasks',
                                     style: const TextStyle(
                                       color: Colors.grey,
-                                      fontSize: 12,
+                                      fontSize: 10,
                                     ),
                                   ),
                                   Text(
                                     '${completion.round()}% complete',
                                     style: const TextStyle(
                                       color: Color.fromRGBO(158, 44, 152, 1),
-                                      fontSize: 12,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
