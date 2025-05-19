@@ -13,43 +13,92 @@ class _CalendarScreenState extends State<CalendarScreen> {
   CalendarView calendarView = CalendarView.month;
   CalendarController calendarController = CalendarController();
 
+  // String selectedView = 'month';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
 
           child: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    OutlinedButton(onPressed:
-                        () {
-                      setState(() {
-                        calendarView = CalendarView.month;
-                        calendarController.view = calendarView;
-                      });
-                    },
-                        child: Text("Month View")),
-                    OutlinedButton(onPressed:
-                        () {
-                      setState(() {
-                        calendarView = CalendarView.week;
-                        calendarController.view = calendarView;
-                      });
-                    },
-                        child: Text("Week View")),
-                    OutlinedButton(onPressed:
-                        () {
-                      setState(() {
-                        calendarView = CalendarView.day;
-                        calendarController.view = calendarView;
-                      });
-                    },
-                        child: Text("Day View"))
-                  ],
+                child: Container(
+                  // color: Color.fromRGBO(0, 0, 0, 51),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(100),
+                      color: Color.fromRGBO(255, 255, 255, 0.2),
+                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Container(
+                        margin: EdgeInsets.symmetric(horizontal: 0, vertical: 6),
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.28,
+                          height: MediaQuery.of(context).size.height * 0.05,
+                          child: OutlinedButton(onPressed:
+                              () {
+                            setState(() {
+                              calendarView = CalendarView.month;
+                              calendarController.view = calendarView;
+                            });
+                          },
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+                                side: calendarView == CalendarView.month ? BorderSide(
+                                  color: Color(0xFFFFEC7E), // Border color (yellow)
+                                  width: 2, // Border width (2px)
+                                ) : null,
+                                backgroundColor: calendarView == CalendarView.month ? Color.fromRGBO(128, 55, 140, 1) : Color.fromRGBO(255, 255, 255, 0.2),
+                              ),
+                              child: Text("Month View", style: TextStyle(color: Colors.white, fontSize: 16),)),
+                        ),
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.28,
+                        height: MediaQuery.of(context).size.height * 0.05,
+                        child: OutlinedButton(onPressed:
+                            () {
+                          setState(() {
+                            calendarView = CalendarView.week;
+                            calendarController.view = calendarView;
+                          });
+                        },
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+                              side: calendarView == CalendarView.week ? BorderSide(
+                                color: Color(0xFFFFEC7E), // Border color (yellow)
+                                width: 2, // Border width (2px)
+                              ) : null,
+                              backgroundColor: calendarView == CalendarView.week ? Color.fromRGBO(128, 55, 140, 1) : Color.fromRGBO(255, 255, 255, 0.2),
+                            ),
+                            child: Text("Week View", style: TextStyle(color: Colors.white, fontSize: 16),)),
+                      ),
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width * 0.28,
+                        height: MediaQuery.of(context).size.height * 0.05,
+                        child: OutlinedButton(onPressed:
+                            () {
+                          setState(() {
+                            calendarView = CalendarView.day;
+                            calendarController.view = calendarView;
+                          });
+                        },
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+                              side: calendarView == CalendarView.day ? BorderSide(
+                                color: Color(0xFFFFEC7E), // Border color (yellow)
+                                width: 2, // Border width (2px)
+                              ) : null,
+                              backgroundColor: calendarView == CalendarView.day ? Color.fromRGBO(128, 55, 140, 1) : Color.fromRGBO(255, 255, 255, 0.2),
+                            ),
+                            child: Text("Day View", style: TextStyle(color: Colors.white, fontSize: 16),)),
+                      )
+                    ],
+                  ),
                 ),
               ),
               Expanded(
@@ -59,7 +108,61 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   controller: calendarController,
                   firstDayOfWeek: 1,
                   dataSource: MeetingDataSource(getAppointments()),
+                  cellBorderColor: Colors.white,
+                  headerStyle: const CalendarHeaderStyle(
+                    backgroundColor: Colors.transparent, // Optional: Set background color
+                    textStyle: TextStyle(color: Colors.white, fontSize: 20), // Set text color and size
+                  ),
+                  viewHeaderStyle: ViewHeaderStyle(
+                    backgroundColor: Colors.transparent,
+                    dayTextStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                    ),
+                  ),
+                  monthCellBuilder: (BuildContext context, MonthCellDetails details) {
+                    final bool isToday = details.date.day == DateTime.now().day &&
+                        details.date.month == DateTime.now().month &&
+                        details.date.year == DateTime.now().year;
 
+                    return Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Color.fromRGBO(255, 255, 255, 0.1)),
+                        color: Colors.transparent,
+                      ),
+                      padding: const EdgeInsets.all(6),
+                      alignment: Alignment.topCenter,
+                      child: isToday? Container(
+                        decoration: BoxDecoration(
+                          color: Color.fromRGBO(128, 55, 140, 1), // Blue background for the current day
+                          shape: BoxShape.circle, // Make the background circular
+                          border: Border.all(
+                            color: Color(0xFFFFEC7E), // Outline color
+                            width: 2, // Outline width
+                          ),
+                        ),
+                        width: 24, // Dot size (width)
+                        height: 24, // Dot size (height)
+                        alignment: Alignment.center, // Center the text inside the dot
+                        child: Text(
+                          details.date.day.toString(),
+                          style: TextStyle(
+                            color: Colors.white, // White text color for today's number
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12, // Adjust the font size to fit inside the dot
+                          ),
+                        ),
+                      ) : Text(
+                        details.date.day.toString(),
+                        style: TextStyle(
+                          color: isToday ? Colors.red : Colors.white,
+                          fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                          fontSize: 16,
+                          // backgroundColor: isToday ? Colors.red: Colors.transparent,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               )
             ],
