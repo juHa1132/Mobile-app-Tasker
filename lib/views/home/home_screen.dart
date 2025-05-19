@@ -400,7 +400,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
 
                     // Dodatkowa przestrzeń na dole
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 52),
                   ],
                 ),
               ),

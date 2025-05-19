@@ -38,7 +38,7 @@ class MainNavigationScreen extends ConsumerWidget {
           screens[selectedTab >= 3 ? 0 : selectedTab],
           // Image.asset('assets/background/background.png'),
           Positioned(
-            bottom: 16, // Distance from bottom of screen
+            bottom: 8, // Distance from bottom of screen
             left: 0,
             right: 0,
             child: Center(
