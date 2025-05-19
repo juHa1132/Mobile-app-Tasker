@@ -101,14 +101,111 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
               ),
+
+              // Pick a Date Button (styled to match view buttons)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10.0),
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.9,
+                  height: MediaQuery.of(context).size.height * 0.05,
+                  child: OutlinedButton(
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: calendarController.selectedDate ?? DateTime.now(),
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                        builder: (context, child) {
+                          return Theme(
+                            data: Theme.of(context).copyWith(
+                              colorScheme: ColorScheme.dark(
+                                primary: Color(0xFF80378C), // selected date & header
+                                onPrimary: Colors.white,
+                                surface: Color(0xFF140B15),
+                                onSurface: Colors.white,
+                              ),
+                              dialogBackgroundColor: Color(0xFF140B15),
+                              textTheme: const TextTheme(
+                                bodyMedium: TextStyle(color: Colors.white),
+                                titleMedium: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                            child: child!,
+                          );
+                        },
+                      );
+
+                      if (picked != null) {
+                        setState(() {
+                          calendarController.selectedDate = picked;
+                          calendarController.displayDate = picked;
+                        });
+                      }
+                    },
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Color(0xFF80378C),
+                      side: const BorderSide(color: Color(0xFFFFEC7E), width: 2),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                    ),
+                    child: const Text(
+                      "Pick a Date",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+
               Expanded(
                 child: SfCalendar(
+                  timeSlotViewSettings: TimeSlotViewSettings(
+                    timeIntervalHeight: 50,
+                    startHour: 0,
+                    endHour: 24,
+                    timeTextStyle: TextStyle(
+                      color: Colors.white, // Make time labels white
+                      fontSize: 14,
+                    ),
+                    timeInterval: Duration(minutes: 60),
+                    timeFormat: 'h a',
+
+                  ),
+                  appointmentBuilder: (BuildContext context, CalendarAppointmentDetails details) {
+                    final Appointment appointment = details.appointments.first;
+
+                    return Container(
+                      margin: const EdgeInsets.only(left: 3),
+                      decoration: BoxDecoration(
+                        color: appointment.color.withOpacity(0.7), // 80% transparent
+                        borderRadius: BorderRadius.circular(8), // Optional: rounded corners
+                      ),
+
+                      child: Text(
+                        appointment.subject,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
+                      ),
+                    );
+                  },
                   view: calendarView,
-                  showDatePickerButton: true,
+                  todayHighlightColor: Color.fromRGBO(128, 55, 140, 1),
+                  selectionDecoration: BoxDecoration(
+                    border: Border.all(
+                      color: Color.fromRGBO(128, 55, 140, 1),
+                    )
+                  ),
+                  showDatePickerButton: false,
                   controller: calendarController,
                   firstDayOfWeek: 1,
                   dataSource: MeetingDataSource(getAppointments()),
-                  cellBorderColor: Colors.white,
+                  cellBorderColor: Colors.white.withOpacity(0.2),
                   headerStyle: const CalendarHeaderStyle(
                     backgroundColor: Colors.transparent, // Optional: Set background color
                     textStyle: TextStyle(color: Colors.white, fontSize: 20), // Set text color and size
