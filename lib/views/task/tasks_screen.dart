@@ -314,7 +314,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     return InkWell(
       onTap: () async {
-        Navigator.push(
+        await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => PartyTasksScreen(project: projectRoom, index: index),
@@ -322,6 +322,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         );
 
         _loadData();
+        setState(() {
+
+        });
       },
       child: Card(
         color: const Color.fromRGBO(49, 42, 51, 1),
