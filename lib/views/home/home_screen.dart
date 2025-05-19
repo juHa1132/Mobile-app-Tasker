@@ -281,20 +281,14 @@ class HomeScreen extends ConsumerWidget {
                                       final taskRepository = ref.read(taskRepositoryProvider);
                                       await taskRepository.markTaskAsCompleted(task.id, value ?? false);
 
-                                      // Invalidate task providers
-                                      ref.invalidate(todayTasksProvider);
-                                      ref.invalidate(allTasksProvider);
+                                      // Notify the app that tasks have changed
+                                      ref.read(appStateProvider.notifier).incrementTasksVersion();
 
-                                      // Trigger a refresh of completion percentage calculation
-                                      if (task.projectId != null) {
-                                        // Get the current refresh map
-                                        final refreshMap = {...ref.read(projectRefreshStateProvider)};
-                                        // Increment the refresh counter for this project
-                                        refreshMap[task.projectId!] = (refreshMap[task.projectId!] ?? 0) + 1;
-                                        // Update the provider
-                                        ref.read(projectRefreshStateProvider.notifier).state = refreshMap;
-                                      }
-                                    },),
+                                      // Also invalidate the specific task providers to refresh UI
+                                      ref.invalidate(todayTasksProvider);
+                                      ref.invalidate(todayTasksStatsProvider);
+                                    },
+                                    ),
                                     title: Text(
                                       task.title,
                                       style: TextStyle(
@@ -445,7 +439,7 @@ class HomeScreen extends ConsumerWidget {
       Color.fromRGBO(89, 38, 65, 1), // red
     ];
 
-    final completionPercentage = ref.watch(projectCompletionPercentageProvider(projectRoom.id));
+    final completionPercentage = ref.watch(projectCompletionProvider(projectRoom));
 
     return Consumer(
       builder: (context, ref, child) {

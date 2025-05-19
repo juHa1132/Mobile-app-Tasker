@@ -44,19 +44,27 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
   }
 
   void _toggleTask(Task task, bool value) async {
-    final repo = ref.read(taskRepositoryProvider);
-    await repo.markTaskAsCompleted(task.id, value);
+    // Get same repository used in other screens
+    final taskRepository = ref.read(taskRepositoryProvider);
+    await taskRepository.markTaskAsCompleted(task.id, value);
 
-    // Invalidate task providers
+    // Notify the app that tasks have changed - same as other screens
+    ref.read(appStateProvider.notifier).incrementTasksVersion();
+
+    // Invalidate ALL the same providers as other screens
+    ref.invalidate(todayTasksProvider);
+    ref.invalidate(todayTasksStatsProvider);
     ref.invalidate(allTasksProvider);
 
-    // Force UI refresh for project rooms
-    ref.read(projectRoomUiRefreshProvider.notifier).state++;
+    // Also invalidate specific project providers
+    ref.invalidate(userProjectRoomsProvider);
+    ref.invalidate(pinnedProjectRoomProvider);
 
-    // Invalidate the project completion provider
-    ref.invalidate(projectCompletionProvider(widget.project.id));
-
+    // Reload data
     await _loadData();
+
+    // Force UI refresh
+    setState(() {});
   }
 
   Widget _buildTaskCard(Task task, bool isCompleted) {
