@@ -72,7 +72,7 @@ final allTasksProvider = FutureProvider<List<Task>>((ref) async {
     return [];
   }
 
-  // Get today's
+
 
   try {
     // Get tasks in today's date range
@@ -87,3 +87,4 @@ final allTasksProvider = FutureProvider<List<Task>>((ref) async {
     return [];
   }
 });
+

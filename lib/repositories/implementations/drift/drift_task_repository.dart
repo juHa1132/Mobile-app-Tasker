@@ -41,7 +41,7 @@ class DriftTaskRepository implements TaskRepository {
       recurrenceType: drift.Value(task.recurrenceType.toString().split('.').last),
       recurrenceSettingsJson: drift.Value(recurrenceSettingsJson),
       remindersJson: drift.Value(remindersJson),
-      projectId: drift.Value(null), // Can be null if task doesn't belong to a project
+      projectId: drift.Value(task.projectId), // Can be null if task doesn't belong to a project
       creatorId: drift.Value(userId), // Use the provided userId
     );
 

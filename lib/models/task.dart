@@ -17,6 +17,7 @@ class Task {
   final RecurrenceType recurrenceType;
   final CustomRecurrence? recurrenceCustomType;
   final List<RemainderSettings> remainderSettings;
+  final String? projectId;
 
   Task({
     required this.id,
@@ -32,6 +33,7 @@ class Task {
     required this.recurrenceType,
     required this.recurrenceCustomType,
     required this.remainderSettings,
+    this.projectId,
   });
 
   // Conversion from/to JSON
@@ -82,6 +84,7 @@ class Task {
       ),
       recurrenceCustomType: customRecurrence,
       remainderSettings: reminders,
+      projectId: json['projectId'],
     );
   }
 
@@ -124,6 +127,7 @@ class Task {
       'recurrenceType': recurrenceType.toString().split('.').last,
       'recurrenceSettingsJson': recurrenceSettingsJson,
       'remindersJson': remindersJson,
+      'projectId': projectId,
     };
   }
 
@@ -141,6 +145,7 @@ class Task {
     RecurrenceType? recurrenceType,
     CustomRecurrence? recurrenceCustomType,
     List<RemainderSettings>? remainderSettings,
+    String? projectId,
   }) {
     return Task(
       id: id ?? this.id,
@@ -156,6 +161,7 @@ class Task {
       recurrenceType: recurrenceType ?? this.recurrenceType,
       recurrenceCustomType: recurrenceCustomType ?? this.recurrenceCustomType,
       remainderSettings: remainderSettings ?? this.remainderSettings,
+      projectId: projectId ?? this.projectId,
     );
   }
 }
