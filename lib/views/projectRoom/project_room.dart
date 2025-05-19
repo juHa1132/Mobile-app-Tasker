@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasker_ai/models/project_room.dart';
 import 'package:tasker_ai/models/task.dart';
+import 'package:tasker_ai/providers/project_room_providers.dart';
 import 'package:tasker_ai/providers/task_providers.dart';
 import 'package:tasker_ai/repositories/repository_providers.dart';
 
@@ -43,10 +44,27 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
   }
 
   void _toggleTask(Task task, bool value) async {
-    final repo = ref.read(taskRepositoryProvider);
-    await repo.markTaskAsCompleted(task.id, value);
+    // Get same repository used in other screens
+    final taskRepository = ref.read(taskRepositoryProvider);
+    await taskRepository.markTaskAsCompleted(task.id, value);
+
+    // Notify the app that tasks have changed - same as other screens
+    ref.read(appStateProvider.notifier).incrementTasksVersion();
+
+    // Invalidate ALL the same providers as other screens
+    ref.invalidate(todayTasksProvider);
+    ref.invalidate(todayTasksStatsProvider);
     ref.invalidate(allTasksProvider);
+
+    // Also invalidate specific project providers
+    ref.invalidate(userProjectRoomsProvider);
+    ref.invalidate(pinnedProjectRoomProvider);
+
+    // Reload data
     await _loadData();
+
+    // Force UI refresh
+    setState(() {});
   }
 
   Widget _buildTaskCard(Task task, bool isCompleted) {

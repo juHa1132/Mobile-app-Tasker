@@ -303,7 +303,7 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
       await projectRoomRepository.createProjectRoom(projectRoom);
 
       // Trigger a refresh of the project rooms list
-      ref.read(projectRoomUpdateNotifierProvider.notifier).state++;
+      ref.read(appStateProvider.notifier).incrementProjectRoomsVersion();
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -3,13 +3,50 @@ import 'package:tasker_ai/models/project_room.dart';
 import 'package:tasker_ai/repositories/implementations/drift/repository_providers.dart';
 import 'package:tasker_ai/services/auth_service.dart';
 
-// Provider to track when project rooms are updated
-final projectRoomUpdateNotifierProvider = StateProvider<int>((ref) => 0);
+// Single provider to track all updates across the app
+// This will be our source of truth for triggering refreshes
+final appStateProvider = StateNotifierProvider<AppStateNotifier, AppState>((ref) {
+  return AppStateNotifier();
+});
+
+// Data class to hold our app state
+class AppState {
+  final int projectRoomsVersion;
+  final int tasksVersion;
+
+  AppState({
+    this.projectRoomsVersion = 0,
+    this.tasksVersion = 0,
+  });
+
+  AppState copyWith({
+    int? projectRoomsVersion,
+    int? tasksVersion,
+  }) {
+    return AppState(
+      projectRoomsVersion: projectRoomsVersion ?? this.projectRoomsVersion,
+      tasksVersion: tasksVersion ?? this.tasksVersion,
+    );
+  }
+}
+
+// Notifier to manage the app state changes
+class AppStateNotifier extends StateNotifier<AppState> {
+  AppStateNotifier() : super(AppState());
+
+  void incrementProjectRoomsVersion() {
+    state = state.copyWith(projectRoomsVersion: state.projectRoomsVersion + 1);
+  }
+
+  void incrementTasksVersion() {
+    state = state.copyWith(tasksVersion: state.tasksVersion + 1);
+  }
+}
 
 // Provider to get all project rooms for the current user
 final userProjectRoomsProvider = FutureProvider<List<ProjectRoom>>((ref) async {
-  // Watch the update notifier to refresh when project rooms change
-  ref.watch(projectRoomUpdateNotifierProvider);
+  // Watch the app state to refresh when project rooms or tasks change
+  final appState = ref.watch(appStateProvider);
 
   final projectRoomRepository = ref.watch(projectRoomRepositoryProvider);
   final currentUser = await ref.watch(currentUserProvider.future);
@@ -21,7 +58,6 @@ final userProjectRoomsProvider = FutureProvider<List<ProjectRoom>>((ref) async {
   try {
     // Get all project rooms for the current user
     final projectRooms = await projectRoomRepository.getProjectRoomsForUser(currentUser.id);
-
     return projectRooms;
   } catch (e) {
     print('Error fetching project rooms: $e');
@@ -38,30 +74,23 @@ final pinnedProjectRoomProvider = FutureProvider<ProjectRoom?>((ref) async {
   }
 
   // For now, just return the first project room as "pinned"
-  // You could add a "pinned" field to the ProjectRoom model later
   return projectRooms.first;
 });
 
-// Provider to calculate project completion percentage
-final projectCompletionProvider = FutureProvider.family<double, String>((ref, projectId) async {
-  final projectRoomRepository = ref.watch(projectRoomRepositoryProvider);
-
-  try {
-    final projectRoom = await projectRoomRepository.getProjectRoomById(projectId);
-    if (projectRoom == null || projectRoom.tasks.isEmpty) {
-      return 0.0;
-    }
-
-    final completedTasks = projectRoom.tasks.where((task) => task.isCompleted).length;
-    final totalTasks = projectRoom.tasks.length;
-
-    return (completedTasks / totalTasks) * 100;
-  } catch (e) {
-    print('Error calculating project completion: $e');
+// Clean provider to calculate project completion percentage
+final projectCompletionProvider = Provider.family<double, ProjectRoom>((ref, project) {
+  // No async operations here - we calculate directly from the provided project
+  if (project.tasks.isEmpty) {
     return 0.0;
   }
+
+  final totalTasks = project.tasks.length;
+  final completedTasks = project.tasks.where((task) => task.isCompleted).length;
+
+  return (completedTasks / totalTasks) * 100;
 });
 
+// Helper class for project statistics
 class ProjectRoomStats {
   final int totalTasks;
   final int completedTasks;
