@@ -115,11 +115,12 @@ class HomeScreen extends ConsumerWidget {
                             child: Column(
                             children: [
                               Text(
+                                maxLines: 1,
                                 _boringQuote,
                                 style: const TextStyle(
                                   fontStyle: FontStyle.normal,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 28,
+                                  fontSize: 26,
                                   color: Color.fromRGBO(244, 244, 244, 1)
                                 ),
                               ),
@@ -262,7 +263,9 @@ class HomeScreen extends ConsumerWidget {
                                 final endTime = timeFormatter.format(task.dateEnd);
 
                                 return Card(
-                                  color: Color.fromRGBO(16, 10, 18, 1),
+                                  shadowColor: Colors.transparent,
+                                  // color: Color.fromRGBO(16, 10, 18, 1),
+                                  color: Colors.transparent,
                                   margin: const EdgeInsets.only(bottom: 8),
                                   child: ListTile(
                                     shape: RoundedRectangleBorder(side: BorderSide(
@@ -278,7 +281,6 @@ class HomeScreen extends ConsumerWidget {
                                       final taskRepository = ref.read(taskRepositoryProvider);
                                       await taskRepository.markTaskAsCompleted(task.id, value ?? false,);
                                       ref.invalidate(todayTasksProvider);
-                                      //unieważnij providera allTasks który jest wykorzystywany w task_scree
                                       ref.invalidate(allTasksProvider);
                                     },),
                                     title: Text(
@@ -484,7 +486,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   if (projectRoom.description != null)
-                    Container(
+                    SizedBox(
                       height: 42,
                       child: Text(
                         projectRoom.description!,

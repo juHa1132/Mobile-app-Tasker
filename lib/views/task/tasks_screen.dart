@@ -182,7 +182,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         final endTime = timeFormatter.format(task.dateEnd);
 
         return Card(
-          color: Color.fromRGBO(16, 10, 18, 1),
+          shadowColor: Colors.transparent,
+          color: Colors.transparent,
           margin: const EdgeInsets.only(bottom: 8),
           child: ListTile(
             shape: RoundedRectangleBorder(
@@ -264,8 +265,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         return Colors.orange;
       case TaskPriority.medium:
         return Colors.green;
-      default:
-        return Colors.grey; // fallback
+      // fallback
     }
   }
 
