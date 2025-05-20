@@ -13,7 +13,10 @@ import 'package:uuid/uuid.dart';
 import 'package:intl/intl.dart';
 
 class AddScreen extends ConsumerStatefulWidget {
-  const AddScreen({super.key});
+  final ProjectRoom? projectRoom; //to jest przekazany tytuł projec Room, jesli zostal przekazany tzn ze
+  //add task jest wywolywany z poziomu project rooma
+
+  const AddScreen({Key? key, this.projectRoom}) : super(key: key);
 
   @override
   ConsumerState<AddScreen> createState() => _AddScreenState();
@@ -63,7 +66,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           hintText: hint,
           hintStyle: TextStyle(color: Colors.grey[400]),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 16,
+          ),
         ),
       ),
     );
@@ -100,14 +106,9 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(1, 11, 22, 1),
                 borderRadius: BorderRadius.circular(100),
-                  border: Border.all(
-                    color: Color.fromRGBO(149, 42, 143, 1),
-                  ),
+                border: Border.all(color: Color.fromRGBO(149, 42, 143, 1)),
               ),
-              child: Text(
-                text,
-                style: const TextStyle(color: Colors.white),
-              ),
+              child: Text(text, style: const TextStyle(color: Colors.white)),
             ),
           ),
           const SizedBox(width: 12),
@@ -118,9 +119,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(84, 65, 86, 1),
                 borderRadius: BorderRadius.circular(100),
-                  border: Border.all(
-                    color: Color.fromRGBO(255, 236, 126, 1),
-                  ),
+                border: Border.all(color: Color.fromRGBO(255, 236, 126, 1)),
               ),
               child: Container(
                 child: const Icon(
@@ -147,9 +146,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(1, 11, 22, 1),
                 borderRadius: BorderRadius.circular(100),
-                border: Border.all(
-                  color: Color.fromRGBO(149, 42, 143, 1),
-                ),
+                border: Border.all(color: Color.fromRGBO(149, 42, 143, 1)),
               ),
               child: Text(
                 tags.isEmpty ? "Tags" : tags.join(", "),
@@ -167,9 +164,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(84, 65, 86, 1),
                 borderRadius: BorderRadius.circular(100),
-                border: Border.all(
-                  color: Color.fromRGBO(255, 236, 126, 1),
-                ),
+                border: Border.all(color: Color.fromRGBO(255, 236, 126, 1)),
               ),
               child: const Icon(
                 Icons.arrow_drop_down,
@@ -196,9 +191,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(1, 11, 22, 1),
                 borderRadius: BorderRadius.circular(100),
-                border: Border.all(
-                  color: Color.fromRGBO(149, 42, 143, 1),
-                ),
+                border: Border.all(color: Color.fromRGBO(149, 42, 143, 1)),
               ),
               child: Text(
                 'Priority',
@@ -214,9 +207,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(84, 65, 86, 1),
                 borderRadius: BorderRadius.circular(100),
-                border: Border.all(
-                  color: Color.fromRGBO(255, 236, 126, 1),
-                ),
+                border: Border.all(color: Color.fromRGBO(255, 236, 126, 1)),
               ),
               child: const Icon(
                 Icons.arrow_drop_down,
@@ -254,9 +245,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(1, 11, 22, 1),
                 borderRadius: BorderRadius.circular(100),
-                border: Border.all(
-                  color: Color.fromRGBO(149, 42, 143, 1),
-                ),
+                border: Border.all(color: Color.fromRGBO(149, 42, 143, 1)),
               ),
               child: Text(
                 reminders.isEmpty ? "Reminder" : reminderTexts.join(", "),
@@ -274,9 +263,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               decoration: BoxDecoration(
                 color: Color.fromRGBO(84, 65, 86, 1),
                 borderRadius: BorderRadius.circular(100),
-                border: Border.all(
-                  color: Color.fromRGBO(255, 236, 126, 1),
-                ),
+                border: Border.all(color: Color.fromRGBO(255, 236, 126, 1)),
               ),
               child: const Icon(
                 Icons.arrow_drop_down,
@@ -290,13 +277,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     );
   }
 
-
   //funkcja pokazująca dialog dostępnych project roomów i aktualizująca selectedRoom
   Future<void> _selectProjectRoom() async {
     final projectRooms = await ref.read(userProjectRoomsProvider.future);
 
     showDialog(
-
       context: context,
       builder: (context) {
         return AlertDialog(
@@ -306,7 +291,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           ),
           backgroundColor: Color.fromRGBO(1, 11, 22, 1),
 
-          title: const Text("Select project", style: const TextStyle(color: Colors.white),),
+          title: const Text(
+            "Select project",
+            style: const TextStyle(color: Colors.white),
+          ),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView.builder(
@@ -315,7 +303,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
               itemBuilder: (context, index) {
                 final room = projectRooms[index];
                 return ListTile(
-                  title: Text(room.title,  style: const TextStyle(color: Colors.white),),
+                  title: Text(
+                    room.title,
+                    style: const TextStyle(color: Colors.white),
+                  ),
                   onTap: () {
                     setState(() {
                       selectedProjectRoom = room;
@@ -329,7 +320,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Anuluj", style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1))),
+              child: const Text(
+                "Anuluj",
+                style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1)),
+              ),
             ),
           ],
         );
@@ -340,134 +334,167 @@ class _AddScreenState extends ConsumerState<AddScreen> {
   void _showTagDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(18)),
-          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
-        ),
-        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
-        title: const Text('Add Tags', style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Wrap(
-              spacing: 8,
-              children: ['Party', 'Social', 'Work', 'Personal', 'Important'].map((tag) {
-                bool isSelected = tags.contains(tag);
-                return FilterChip(
-                  label: Text(tag),
-                  selected: isSelected,
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        tags.add(tag);
-                      } else {
-                        tags.remove(tag);
-                      }
-                    });
-                  },
-                  selectedColor: Color.fromRGBO(149, 42, 143, 1),
-                  checkmarkColor: Colors.black,
-                );
-              }).toList(),
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(18)),
+              side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Done', style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1))),
+            backgroundColor: Color.fromRGBO(1, 11, 22, 1),
+            title: const Text(
+              'Add Tags',
+              style: TextStyle(color: Colors.white),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  children:
+                      ['Party', 'Social', 'Work', 'Personal', 'Important'].map((
+                        tag,
+                      ) {
+                        bool isSelected = tags.contains(tag);
+                        return FilterChip(
+                          label: Text(tag),
+                          selected: isSelected,
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                tags.add(tag);
+                              } else {
+                                tags.remove(tag);
+                              }
+                            });
+                          },
+                          selectedColor: Color.fromRGBO(149, 42, 143, 1),
+                          checkmarkColor: Colors.black,
+                        );
+                      }).toList(),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Done',
+                  style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1)),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
   void _showPriorityDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(18)),
-          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
-        ),
-        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
-        title: const Text('Select Priority', style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: TaskPriority.values.map((priority) {
-            return ListTile(
-              title: Text(
-                priority.toString().split('.').last.toUpperCase(),
-                style: const TextStyle(color: Colors.white),
-              ),
-              leading: Icon(
-                Icons.flag,
-                color: _getPriorityColor(priority),
-              ),
-              onTap: () {
-                setState(() => selectedPriority = priority);
-                Navigator.pop(context);
-              },
-            );
-          }).toList(),
-        ),
-      ),
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(18)),
+              side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+            ),
+            backgroundColor: Color.fromRGBO(1, 11, 22, 1),
+            title: const Text(
+              'Select Priority',
+              style: TextStyle(color: Colors.white),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children:
+                  TaskPriority.values.map((priority) {
+                    return ListTile(
+                      title: Text(
+                        priority.toString().split('.').last.toUpperCase(),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      leading: Icon(
+                        Icons.flag,
+                        color: _getPriorityColor(priority),
+                      ),
+                      onTap: () {
+                        setState(() => selectedPriority = priority);
+                        Navigator.pop(context);
+                      },
+                    );
+                  }).toList(),
+            ),
+          ),
     );
   }
 
   void _showReminderDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(18)),
-          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
-        ),
-        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
-        title: const Text('Add Reminder', style: TextStyle(color: Colors.white)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('5 minutes before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 5));
-                });
-                Navigator.pop(context);
-              },
+      builder:
+          (context) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(18)),
+              side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
             ),
-            ListTile(
-              title: const Text('15 minutes before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 15));
-                });
-                Navigator.pop(context);
-              },
+            backgroundColor: Color.fromRGBO(1, 11, 22, 1),
+            title: const Text(
+              'Add Reminder',
+              style: TextStyle(color: Colors.white),
             ),
-            ListTile(
-              title: const Text('1 hour before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 60));
-                });
-                Navigator.pop(context);
-              },
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: const Text(
+                    '5 minutes before',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    setState(() {
+                      reminders.add(RemainderSettings(timeBeforeInMinutes: 5));
+                    });
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  title: const Text(
+                    '15 minutes before',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    setState(() {
+                      reminders.add(RemainderSettings(timeBeforeInMinutes: 15));
+                    });
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  title: const Text(
+                    '1 hour before',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    setState(() {
+                      reminders.add(RemainderSettings(timeBeforeInMinutes: 60));
+                    });
+                    Navigator.pop(context);
+                  },
+                ),
+                ListTile(
+                  title: const Text(
+                    '2 hours before',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    setState(() {
+                      reminders.add(
+                        RemainderSettings(timeBeforeInMinutes: 120),
+                      );
+                    });
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
             ),
-            ListTile(
-              title: const Text('2 hours before', style: TextStyle(color: Colors.white)),
-              onTap: () {
-                setState(() {
-                  reminders.add(RemainderSettings(timeBeforeInMinutes: 120));
-                });
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
@@ -551,7 +578,15 @@ class _AddScreenState extends ConsumerState<AddScreen> {
   }
 
   String _getWeekday(DateTime date) {
-    const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
     return weekdays[date.weekday - 1];
   }
 
@@ -601,9 +636,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       final task = Task(
         id: _uuid.v4(),
         title: _titleController.text.trim(),
-        description: _descriptionController.text.trim().isEmpty
-            ? null
-            : _descriptionController.text.trim(),
+        description:
+            _descriptionController.text.trim().isEmpty
+                ? null
+                : _descriptionController.text.trim(),
         isCompleted: false,
         category: ['General'],
         positionInCategory: 0,
@@ -614,11 +650,16 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         recurrenceType: selectedRecurrence,
         recurrenceCustomType: null,
         remainderSettings: reminders,
-        projectId: selectedProjectRoom?.id,
+        projectId: widget.projectRoom != null
+            ? widget.projectRoom!.id
+            : selectedProjectRoom?.id,
       );
 
       final taskRepository = ref.read(taskRepositoryProvider);
-      await taskRepository.createTask(task, currentUser.id); // Pass the user ID here
+      await taskRepository.createTask(
+        task,
+        currentUser.id,
+      ); // Pass the user ID here
 
       ref.read(taskUpdateNotifierProvider.notifier).state++;
 
@@ -668,19 +709,23 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         actions: [
           TextButton(
             onPressed: isLoading ? null : _saveTask,
-            child: isLoading
-                ? const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation(Colors.orange),
-              ),
-            )
-                : const Text(
-              'Save',
-              style: TextStyle(color: Color.fromRGBO(255, 236, 126, 1), fontSize: 16),
-            ),
+            child:
+                isLoading
+                    ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation(Colors.orange),
+                      ),
+                    )
+                    : const Text(
+                      'Save',
+                      style: TextStyle(
+                        color: Color.fromRGBO(255, 236, 126, 1),
+                        fontSize: 16,
+                      ),
+                    ),
           ),
         ],
       ),
@@ -700,14 +745,34 @@ class _AddScreenState extends ConsumerState<AddScreen> {
                 _buildTextField('Task Name...', _titleController),
                 _buildTextField('Description...', _descriptionController),
 
-                _buildSectionHeader('Project-room', Icons.folder),
-                _buildDropdownField(selectedProjectRoom?.title ?? 'Select Project',
-                  onTap: () async {
-                    await _selectProjectRoom();
-                  },
+                widget.projectRoom != null ?
+                    Opacity(
+                      opacity: 0.4,
+                      child: AbsorbPointer(
+                        absorbing: true,
+                        child: Column(
+                            children: [_buildSectionHeader('Project-room', Icons.folder),
+                                _buildDropdownField(
+                                widget.projectRoom!.title,
+                                onTap: () async {
+                                  await _selectProjectRoom();
+                                },
+                              ),
+                              _buildDropdownField(selectedPerson ?? 'Select Person'),
+                            ]
+                        ),
+                      ),
+                    ) : Column(
+                    children: [_buildSectionHeader('Project-room', Icons.folder),
+                      _buildDropdownField(
+                        selectedProjectRoom?.title ?? 'Select Project',
+                        onTap: () async {
+                          await _selectProjectRoom();
+                        },
+                      ),
+                      _buildDropdownField(selectedPerson ?? 'Select Person'),
+                    ]
                 ),
-
-                _buildDropdownField(selectedPerson ?? 'Select Person'),
 
                 _buildSectionHeader('Calendar', Icons.calendar_today),
                 _buildDropdownField(
