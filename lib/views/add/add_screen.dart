@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tasker_ai/models/project_room.dart';
 import 'package:tasker_ai/models/task.dart';
 import 'package:tasker_ai/models/recurrence.dart';
@@ -631,6 +632,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         //   ),
         // );
         Navigator.of(context).pop();
+        context.go('/home');
       }
     } catch (e) {
       if (mounted) {

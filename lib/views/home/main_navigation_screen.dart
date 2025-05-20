@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tasker_ai/providers/project_room_providers.dart';
+import 'package:tasker_ai/providers/task_providers.dart';
 import 'package:tasker_ai/views/add/add_project_room.dart';
 
 import '../../providers/notification_providers.dart';
@@ -10,12 +12,107 @@ import 'home_screen.dart';
 
 final selectedTabProvider = StateProvider<int>((ref) => 0);
 
-class MainNavigationScreen extends ConsumerWidget {
+class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
+
+  @override
+  _MainNavigationScreenState createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
+
+
+
+  Widget _buildNavItem(BuildContext context, WidgetRef ref, int index, IconData icon, int selectedTab) {
+    final isSelected = selectedTab == index;
+
+
+    return GestureDetector(
+
+      onTap: () {
+        if (index == 3) {
+
+
+          showDialog(
+            context: context,
+            builder: (BuildContext dialogContext) {
+              return Dialog(
+                backgroundColor: Color.fromRGBO(1, 11, 22, 1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.task, color: Colors.white),
+                        title: const Text("Add new Task", style:  TextStyle(color: Colors.white)),
+                        onTap: () async {
+                          Navigator.of(dialogContext).pop();
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AddScreen(),
+                              fullscreenDialog: true,
+                            ),
+                          );
+
+                          ref.invalidate(allTasksProvider);
+
+                          setState(() {
+
+                          });
+                        },
+                      ),
+                      const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.group, color: Colors.white),
+                        title: const Text("Add new Project Room", style: TextStyle(color: Colors.white)),
+                        onTap: () {
+                          Navigator.of(dialogContext).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const AddProjectRoom(),
+                              fullscreenDialog: true,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+
+        } else {
+          // For other tabs, just update the selected tab
+          ref.read(selectedTabProvider.notifier).state = index;
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: isSelected ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
+          borderRadius: BorderRadius.circular(44),
+        ),
+        child: Icon(
+          icon,
+          size: 44,
+          color: isSelected ? Theme.of(context).colorScheme.primary : Colors.white,
+        ),
+      ),
+    );
+  }
+
+
+
 
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final selectedTab = ref.watch(selectedTabProvider);
 
     ref.listen<AsyncValue<String?>>(
@@ -88,83 +185,9 @@ class MainNavigationScreen extends ConsumerWidget {
         ],
       ),
     );
+
+
   }
 
-  Widget _buildNavItem(BuildContext context, WidgetRef ref, int index, IconData icon, int selectedTab) {
-    final isSelected = selectedTab == index;
 
-
-    return GestureDetector(
-
-      onTap: () {
-        if (index == 3) {
-
-
-          showDialog(
-            context: context,
-            builder: (BuildContext dialogContext) {
-              return Dialog(
-                backgroundColor: Color.fromRGBO(1, 11, 22, 1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
-                  side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.task, color: Colors.white),
-                        title: const Text("Add new Task", style:  TextStyle(color: Colors.white)),
-                        onTap: () {
-                          Navigator.of(dialogContext).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const AddScreen(),
-                              fullscreenDialog: true,
-                            ),
-                          );
-                        },
-                      ),
-                      const Divider(),
-                      ListTile(
-                        leading: const Icon(Icons.group, color: Colors.white),
-                        title: const Text("Add new Project Room", style: TextStyle(color: Colors.white)),
-                        onTap: () {
-                          Navigator.of(dialogContext).pop();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const AddProjectRoom(),
-                              fullscreenDialog: true,
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          );
-
-        } else {
-          // For other tabs, just update the selected tab
-          ref.read(selectedTabProvider.notifier).state = index;
-        }
-      },
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: isSelected ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(44),
-        ),
-        child: Icon(
-          icon,
-          size: 44,
-          color: isSelected ? Theme.of(context).colorScheme.primary : Colors.white,
-        ),
-      ),
-    );
   }
-}
