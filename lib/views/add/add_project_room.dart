@@ -33,8 +33,9 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.grey[800],
-        borderRadius: BorderRadius.circular(25),
+        color: Color.fromRGBO(84, 65, 86, 1),
+        borderRadius: BorderRadius.circular(40),
+        border: Border.all(color: Color.fromRGBO(196, 196, 196, 1)),
       ),
       child: TextField(
         controller: controller,
@@ -118,8 +119,11 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
+                color: Color.fromRGBO(1, 11, 22, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(149, 42, 143, 1),
+                )
               ),
               child: Text(
                 text,
@@ -133,12 +137,15 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: value ? Colors.green : Colors.orange,
-                borderRadius: BorderRadius.circular(20),
+                color: value ? Colors.green : Color.fromRGBO(84, 65, 86, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(255, 236, 126, 1),
+                ),
               ),
               child: Icon(
                 value ? Icons.check : Icons.close,
-                color: Colors.black,
+                color: Colors.white,
                 size: 20,
               ),
             ),
@@ -157,8 +164,11 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
+                color: Color.fromRGBO(1, 11, 22, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(149, 42, 143, 1),
+                )
               ),
               child: Text(
                 invitedUsers.isEmpty
@@ -176,12 +186,15 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
+                color: Color.fromRGBO(84, 65, 86, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(255, 236, 126, 1),
+                ),
               ),
               child: const Icon(
                 Icons.person_add,
-                color: Colors.black,
+                color: Colors.white,
                 size: 20,
               ),
             ),
@@ -197,7 +210,11 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[800],
+        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+        ),
         title: const Text('Invite Users', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -247,11 +264,11 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
               }
               Navigator.pop(context);
             },
-            child: const Text('Add', style: TextStyle(color: Colors.orange)),
+            child: const Text('Add', style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Done', style: TextStyle(color: Colors.orange)),
+            child: const Text('Done', style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1))),
           ),
         ],
       ),
@@ -306,12 +323,12 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
       ref.read(appStateProvider.notifier).incrementProjectRoomsVersion();
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Project room created successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text('Project room created successfully!'),
+        //     backgroundColor: Colors.green,
+        //   ),
+        // );
         Navigator.of(context).pop();
       }
     } catch (e) {
@@ -359,64 +376,87 @@ class _AddProjectRoomState extends ConsumerState<AddProjectRoom> {
             )
                 : const Text(
               'Save',
-              style: TextStyle(color: Colors.orange, fontSize: 16),
+              style: TextStyle(color: Color.fromRGBO(255, 236, 126, 1), fontSize: 16),
             ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTextField('Project Name...', _titleController),
-            _buildTextField('Description...', _descriptionController, maxLines: 3),
-
-            _buildSectionHeader('Team', Icons.people),
-            _buildInviteUsersField(),
-
-            _buildSectionHeader('Settings', Icons.settings),
-            _buildToggleField(
-              'Save as template',
-              isTemplate,
-              onTap: () => setState(() => isTemplate = !isTemplate),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/background/background.png',
+              fit: BoxFit.fill, // Better fill behavior
             ),
-
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Project Info',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+          ),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildTextField('Project Name...', _titleController),
+                        _buildTextField('Description...', _descriptionController, maxLines: 3),
+                        _buildSectionHeader('Team', Icons.people),
+                        _buildInviteUsersField(),
+                        _buildSectionHeader('Settings', Icons.settings),
+                        _buildToggleField(
+                          'Save as template',
+                          isTemplate,
+                          onTap: () => setState(() => isTemplate = !isTemplate),
+                        ),
+                        const SizedBox(height: 24),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Color.fromRGBO(1, 11, 22, 1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Color.fromRGBO(196, 196, 196, 1),
+                            )
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Project Info',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                '• You will be the project administrator\n'
+                                    '• Invited users will receive notifications\n'
+                                    '• You can add tasks after creating the project\n'
+                                    '• Templates can be reused for similar projects',
+                                style: TextStyle(
+                                  color: Colors.grey[400],
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(), // Pushes content to take full height
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '• You will be the project administrator\n'
-                        '• Invited users will receive notifications\n'
-                        '• You can add tasks after creating the project\n'
-                        '• Templates can be reused for similar projects',
-                    style: TextStyle(
-                      color: Colors.grey[400],
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
+
     );
   }
 }
