@@ -7,6 +7,7 @@ abstract class ProjectRoomRepository {
   Future<List<ProjectRoom>> getProjectRoomsForUser(String userId);
   Future<ProjectRoom> updateProjectRoom(ProjectRoom projectRoom);
   Future<void> deleteProjectRoom(String id);
+  Future<void> updateProjectRoomTitle(ProjectRoom projectRoom, String newTitle);
 
   // Operacje członkostwa
   Future<void> inviteUserToProject(String projectId, String userId, String role);
