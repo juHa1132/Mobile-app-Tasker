@@ -6,7 +6,9 @@ import 'package:tasker_ai/models/task.dart';
 import 'package:tasker_ai/providers/project_room_providers.dart';
 import 'package:tasker_ai/providers/task_providers.dart';
 import 'package:tasker_ai/repositories/repository_providers.dart';
+import 'package:tasker_ai/views/add/add_screen.dart';
 import 'package:tasker_ai/views/components/editable_tite.dart';
+import 'package:tasker_ai/views/edit/edit_task.dart';
 
 class PartyTasksScreen extends ConsumerStatefulWidget {
   late ProjectRoom project;
@@ -106,6 +108,18 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
           "Due: 5:05:2025",
           style: TextStyle(color: isCompleted ? Colors.grey : Colors.white70),
         ),
+        onTap: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => EditTaskScreen(task: task),
+            ),
+          );
+
+          _loadData();
+          setState(() {
+
+          });
+        },
       ),
     );
   }
@@ -164,6 +178,15 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
         );
       }
     }
+  }
+
+  Future<void> _addNewTask(BuildContext context, ProjectRoom project) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => AddScreen(projectRoom: project),
+        fullscreenDialog: true,
+      ),
+    );
   }
 
   @override
@@ -275,7 +298,28 @@ class _PartyTasksScreenState extends ConsumerState<PartyTasksScreen> {
               //     ),
               //   ),
               // ),
-              const SizedBox(height: 24),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  icon: Icon(Icons.add, color: Colors.orange, size: 16),
+                  label: Text(
+                    'Add new Tasks',
+                    style: TextStyle(color: Colors.orange, fontSize: 16),
+                  ),
+                  onPressed: () async {
+                    await _addNewTask(context, widget.project);
+
+                    _loadData();
+                    setState(() {
+
+                    });
+                  },
+                  style: TextButton.styleFrom(
+                    // usuń padding jeśli chcesz mniejszy przycisk
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  ),
+                ),
+              ),
               const Text("ToDo", style: TextStyle(color: Colors.white)),
               const SizedBox(height: 8),
               if (_tasks != null)
