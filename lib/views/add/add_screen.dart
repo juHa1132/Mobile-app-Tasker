@@ -50,8 +50,10 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.grey[800],
-        borderRadius: BorderRadius.circular(25),
+        // color: Colors.grey[800],
+        color: Color.fromRGBO(84, 65, 86, 1),
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: Color.fromRGBO(196, 196, 196, 1)),
       ),
       child: TextField(
         controller: controller,
@@ -95,8 +97,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
+                color: Color.fromRGBO(1, 11, 22, 1),
+                borderRadius: BorderRadius.circular(100),
+                  border: Border.all(
+                    color: Color.fromRGBO(149, 42, 143, 1),
+                  ),
               ),
               child: Text(
                 text,
@@ -108,15 +113,20 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           GestureDetector(
             onTap: onTap,
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
+                color: Color.fromRGBO(84, 65, 86, 1),
+                borderRadius: BorderRadius.circular(100),
+                  border: Border.all(
+                    color: Color.fromRGBO(255, 236, 126, 1),
+                  ),
               ),
-              child: const Icon(
-                Icons.arrow_drop_down,
-                color: Colors.black,
-                size: 20,
+              child: Container(
+                child: const Icon(
+                  Icons.arrow_drop_down,
+                  color: Colors.white,
+                  size: 32,
+                ),
               ),
             ),
           ),
@@ -134,8 +144,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
+                color: Color.fromRGBO(1, 11, 22, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(149, 42, 143, 1),
+                ),
               ),
               child: Text(
                 tags.isEmpty ? "Tags" : tags.join(", "),
@@ -149,15 +162,18 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           GestureDetector(
             onTap: _showTagDialog,
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
+                color: Color.fromRGBO(84, 65, 86, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(255, 236, 126, 1),
+                ),
               ),
               child: const Icon(
                 Icons.arrow_drop_down,
-                color: Colors.black,
-                size: 20,
+                color: Colors.white,
+                size: 32,
               ),
             ),
           ),
@@ -177,8 +193,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
+                color: Color.fromRGBO(1, 11, 22, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(149, 42, 143, 1),
+                ),
               ),
               child: Text(
                 'Priority',
@@ -190,15 +209,18 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           GestureDetector(
             onTap: _showPriorityDialog,
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
+                color: Color.fromRGBO(84, 65, 86, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(255, 236, 126, 1),
+                ),
               ),
               child: const Icon(
                 Icons.arrow_drop_down,
-                color: Colors.black,
-                size: 20,
+                color: Colors.white,
+                size: 32,
               ),
             ),
           ),
@@ -229,8 +251,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.grey[800],
-                borderRadius: BorderRadius.circular(25),
+                color: Color.fromRGBO(1, 11, 22, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(149, 42, 143, 1),
+                ),
               ),
               child: Text(
                 reminders.isEmpty ? "Reminder" : reminderTexts.join(", "),
@@ -244,15 +269,18 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           GestureDetector(
             onTap: _showReminderDialog,
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(20),
+                color: Color.fromRGBO(84, 65, 86, 1),
+                borderRadius: BorderRadius.circular(100),
+                border: Border.all(
+                  color: Color.fromRGBO(255, 236, 126, 1),
+                ),
               ),
               child: const Icon(
                 Icons.arrow_drop_down,
-                color: Colors.black,
-                size: 20,
+                color: Colors.white,
+                size: 32,
               ),
             ),
           ),
@@ -271,7 +299,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: Colors.grey[800],
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(20)),
+            side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+          ),
+          backgroundColor: Color.fromRGBO(1, 11, 22, 1),
 
           title: const Text("Select project", style: const TextStyle(color: Colors.white),),
           content: SizedBox(
@@ -296,7 +328,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Anuluj", style: TextStyle(color: Colors.orange)),
+              child: const Text("Anuluj", style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1))),
             ),
           ],
         );
@@ -308,7 +340,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[800],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+        ),
+        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
         title: const Text('Add Tags', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -329,7 +365,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
                       }
                     });
                   },
-                  selectedColor: Colors.orange,
+                  selectedColor: Color.fromRGBO(149, 42, 143, 1),
                   checkmarkColor: Colors.black,
                 );
               }).toList(),
@@ -339,7 +375,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Done', style: TextStyle(color: Colors.orange)),
+            child: const Text('Done', style: TextStyle(color: Color.fromRGBO(149, 42, 143, 1))),
           ),
         ],
       ),
@@ -350,7 +386,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[800],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+        ),
+        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
         title: const Text('Select Priority', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -379,7 +419,11 @@ class _AddScreenState extends ConsumerState<AddScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: Colors.grey[800],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(18)),
+          side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+        ),
+        backgroundColor: Color.fromRGBO(1, 11, 22, 1),
         title: const Text('Add Reminder', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -436,8 +480,8 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Colors.orange,
-              surface: Colors.grey,
+              primary: Color.fromRGBO(149, 42, 143, 1),
+              surface: Color.fromRGBO(1, 11, 22, 1),
             ),
           ),
           child: child!,
@@ -464,8 +508,8 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.dark(
-              primary: Colors.orange,
-              surface: Colors.grey,
+              primary: Color.fromRGBO(149, 42, 143, 1),
+              surface: Color.fromRGBO(1, 11, 22, 1),
             ),
           ),
           child: child!,
@@ -580,12 +624,12 @@ class _AddScreenState extends ConsumerState<AddScreen> {
       ref.read(appStateProvider.notifier).incrementTasksVersion();
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Task created successfully!'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text('Task created successfully!'),
+        //     backgroundColor: Colors.green,
+        //   ),
+        // );
         Navigator.of(context).pop();
       }
     } catch (e) {
@@ -617,7 +661,7 @@ class _AddScreenState extends ConsumerState<AddScreen> {
         ),
         title: const Text(
           'Add new task',
-          style: TextStyle(color: Colors.white, fontSize: 18),
+          style: TextStyle(color: Colors.white, fontSize: 24),
         ),
         actions: [
           TextButton(
@@ -633,50 +677,60 @@ class _AddScreenState extends ConsumerState<AddScreen> {
             )
                 : const Text(
               'Save',
-              style: TextStyle(color: Colors.orange, fontSize: 16),
+              style: TextStyle(color: Color.fromRGBO(255, 236, 126, 1), fontSize: 16),
             ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTextField('Task Name...', _titleController),
-            _buildTextField('Description...', _descriptionController),
-
-            _buildSectionHeader('Project-room', Icons.folder),
-            _buildDropdownField(selectedProjectRoom?.title ?? 'Select Project',
-            onTap: () async {
-              await _selectProjectRoom();
-            },
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/background/background.png',
+              fit: BoxFit.fill,
             ),
-            
-            _buildDropdownField(selectedPerson ?? 'Select Person'),
+          ),
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTextField('Task Name...', _titleController),
+                _buildTextField('Description...', _descriptionController),
 
-            _buildSectionHeader('Calendar', Icons.calendar_today),
-            _buildDropdownField(
-              '${_formatDate(selectedDateStart)} ${_formatTime(startTime)} (${_getWeekday(selectedDateStart)})',
-              onTap: () async {
-                await _selectDate(true);
-                await _selectTime(true);
-              },
-            ),
-            _buildDropdownField(
-              '${_formatDate(selectedDateEnd)} ${_formatTime(endTime)} (${_getWeekday(selectedDateEnd)})',
-              onTap: () async {
-                await _selectDate(false);
-                await _selectTime(false);
-              },
-            ),
+                _buildSectionHeader('Project-room', Icons.folder),
+                _buildDropdownField(selectedProjectRoom?.title ?? 'Select Project',
+                  onTap: () async {
+                    await _selectProjectRoom();
+                  },
+                ),
 
-            _buildSectionHeader('Advanced', Icons.tune),
-            _buildTagField(),
-            _buildPriorityField(),
-            _buildReminderField(),
-          ],
-        ),
+                _buildDropdownField(selectedPerson ?? 'Select Person'),
+
+                _buildSectionHeader('Calendar', Icons.calendar_today),
+                _buildDropdownField(
+                  '${_formatDate(selectedDateStart)} ${_formatTime(startTime)} (${_getWeekday(selectedDateStart)})',
+                  onTap: () async {
+                    await _selectDate(true);
+                    await _selectTime(true);
+                  },
+                ),
+                _buildDropdownField(
+                  '${_formatDate(selectedDateEnd)} ${_formatTime(endTime)} (${_getWeekday(selectedDateEnd)})',
+                  onTap: () async {
+                    await _selectDate(false);
+                    await _selectTime(false);
+                  },
+                ),
+
+                _buildSectionHeader('Advanced', Icons.tune),
+                _buildTagField(),
+                _buildPriorityField(),
+                _buildReminderField(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

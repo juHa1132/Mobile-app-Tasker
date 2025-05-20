@@ -91,8 +91,11 @@ class MainNavigationScreen extends ConsumerWidget {
             context: context,
             builder: (BuildContext dialogContext) {
               return Dialog(
-                backgroundColor: Colors.grey[800],
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                backgroundColor: Color.fromRGBO(1, 11, 22, 1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                  side: BorderSide(color: Color.fromRGBO(196, 196, 196, 1)),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   child: Column(
