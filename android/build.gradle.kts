@@ -1,3 +1,18 @@
+buildscript {
+    // Define Kotlin version
+    val kotlinVersion = "1.8.0" // Use a recent Kotlin version
+
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:7.3.0") // Use a recent AGP version
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+    }
+}
+
 allprojects {
     repositories {
         google()
