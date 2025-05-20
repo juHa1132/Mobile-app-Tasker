@@ -5,9 +5,12 @@ import 'package:tasker_ai/models/recurrence.dart';
 import 'package:tasker_ai/models/remainder_settings.dart';
 import 'package:tasker_ai/repositories/interfaces/task_repository.dart';
 import '../../../models/database.dart' as drift;
+import '../../../services/notification_service.dart';
 
 class DriftTaskRepository implements TaskRepository {
   final drift.AppDatabase _database;
+  final NotificationService _notificationService = NotificationService();
+
 
   DriftTaskRepository(this._database);
 
@@ -47,6 +50,9 @@ class DriftTaskRepository implements TaskRepository {
 
     // Zapisanie zadania
     await _database.into(_database.tasks).insert(companion);
+
+    await _notificationService.scheduleTaskReminder(task);
+
 
     return task;
   }
@@ -139,11 +145,16 @@ class DriftTaskRepository implements TaskRepository {
       ),
     );
 
+    await _notificationService.scheduleTaskReminder(task);
+
+
     return task;
   }
 
   @override
   Future<void> deleteTask(String id) async {
+    await _notificationService.cancelTaskReminder(id);
+
     await (_database.delete(_database.tasks)
       ..where((t) => t.id.equals(id)))
         .go();
@@ -158,6 +169,16 @@ class DriftTaskRepository implements TaskRepository {
         isCompleted: drift.Value(isCompleted),
       ),
     );
+    // If task is completed, cancel its reminders
+    if (isCompleted) {
+      await _notificationService.cancelTaskReminder(taskId);
+    } else {
+      // If task is marked as incomplete, reschedule reminders
+      final task = await getTaskById(taskId);
+      if (task != null) {
+        await _notificationService.scheduleTaskReminder(task);
+      }
+    }
   }
 
   @override

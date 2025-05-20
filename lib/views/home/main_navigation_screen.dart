@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tasker_ai/views/add/add_project_room.dart';
 
+import '../../providers/notification_providers.dart';
 import '../add/add_screen.dart';
 import '../calendar/calendar_screen.dart';
 import '../task/tasks_screen.dart';
@@ -16,6 +17,18 @@ class MainNavigationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(selectedTabProvider);
+
+    ref.listen<AsyncValue<String?>>(
+      selectedNotificationProvider,
+          (_, next) {
+        next.whenData((String? taskId) {
+          if (taskId != null) {
+            ref.read(selectedTabProvider.notifier).state = 1; // Navigate to tasks tab
+
+          }
+        });
+      },
+    );
 
 
     // List of main screens - AddScreen is handled separately as a modal
