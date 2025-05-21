@@ -3,13 +3,19 @@ import 'package:appwrite/appwrite.dart';
 import 'package:appwrite/models.dart' as models;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tasker_ai/services/notification_service.dart';
 import 'package:tasker_ai/services/auth_service.dart';
 import 'package:tasker_ai/views/home/main_navigation_screen.dart';
 import 'package:tasker_ai/views/loginView/login_screen.dart';
 import 'package:tasker_ai/views/loginView/register_screen.dart';
 import 'package:tasker_ai/views/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize notification service
+  await NotificationService().init();
+
   runApp(
     const ProviderScope(
       child: MyApp(),
