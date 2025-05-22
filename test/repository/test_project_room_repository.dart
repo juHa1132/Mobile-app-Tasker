@@ -3,9 +3,9 @@ import 'package:tasker_ai/repositories/interfaces/project_room_repository.dart';
 
 class TestProjectRoomRepository implements ProjectRoomRepository {
   final Map<String, ProjectRoom> _projectRooms = {};
-  final Map<String, List<String>> _projectTasks = {}; // projectId -> taskIds
-  final Map<String, List<String>> _userProjects = {}; // userId -> projectIds
-  final Map<String, Map<String, String>> _projectMembers = {}; // projectId -> {userId: role}
+  final Map<String, List<String>> _projectTasks = {};
+  final Map<String, List<String>> _userProjects = {};
+  final Map<String, Map<String, String>> _projectMembers = {};
 
   @override
   Future<ProjectRoom> createProjectRoom(ProjectRoom projectRoom) async {

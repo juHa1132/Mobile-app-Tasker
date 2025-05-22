@@ -217,9 +217,6 @@ void main() {
       // Act
       await repository.updateUserRole(projectRoom.id, userId, 'admin');
 
-      // Assert - We cannot directly test this since the role is stored in _projectMembers
-      // which is a private field. In a real implementation, you would verify by checking
-      // if an admin operation succeeds
     });
   });
 }
