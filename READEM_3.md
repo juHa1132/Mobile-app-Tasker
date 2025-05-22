@@ -178,3 +178,13 @@
 ### Flowchart działania nawigacji w aplikacji
 
 ![image.png](flowchart.png)
+
+### Raport z programowania zwinnego w Jira
+
+![image.png](raport_z_jira.png)
+
+![image.png](raport_z_jira_2.png)
+
+### Pokrycie kodu testami
+
+![image.png](pokrycie_kodu.png)
