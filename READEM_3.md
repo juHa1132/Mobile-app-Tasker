@@ -1,5 +1,3 @@
-# Untitled
-
 # Tasker AI – Dokumentacja techniczna
 
 ## Przegląd aplikacji
