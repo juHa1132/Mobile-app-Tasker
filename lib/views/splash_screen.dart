@@ -42,10 +42,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo lub branding aplikacji
-            Image.asset('assets/logo.png', height: 120), // dodaj swoje logo
-            // lub użyj tekstu, jeśli nie masz jeszcze logo
-            // Text('TaskerAI', style: Theme.of(context).textTheme.headline4),
+            Image.asset('assets/logo/logo_circle.png', height: 120),
             const SizedBox(height: 24),
             const CircularProgressIndicator(),
           ],
