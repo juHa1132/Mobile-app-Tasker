@@ -6,7 +6,7 @@ Projekt wykonany wspólnie z:
 - Mikołaj Cęckiewicz
 
 ## Źródło
-Oryginalne repo: link
+Oryginalne repo: [link](https://github.com/PK-M-07/wam-groupproject-2025_wam-z05)
 
 ## Moja rola
 - Implementacja frontendowych funkcjonalności na podstawie projektu w Figma
