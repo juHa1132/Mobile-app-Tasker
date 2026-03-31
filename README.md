@@ -1,5 +1,18 @@
 # tasker_ai
 
+## Autorzy
+Projekt wykonany wspólnie z:
+- Hubert Wojtowicz
+- Mikołaj Cęckiewicz
+
+## Źródło
+Oryginalne repo: link
+
+## Moja rola
+- Implementacja frontendowych funkcjonalności na podstawie projektu w Figma
+- Integracja frontendu z backendem (API)
+- Modyfikacja backendu w celu zapewnienia poprawnej komunikacji z frontendem
+
 ## Dokumentacja
 
 ### Etap I
